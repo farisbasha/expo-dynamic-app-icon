@@ -14,15 +14,13 @@ describe("IconError", () => {
   it("has no cause when none is passed", () => {
     const error = new IconError("UNKNOWN_ICON", "no such icon");
 
-    expect("cause" in error).toBe(false);
-    expect(error.cause).toBeUndefined();
+    expect(error).not.toHaveProperty("cause");
   });
 
   it("has no cause when the options object has no cause", () => {
     const error = new IconError("UNKNOWN_ICON", "no such icon", {});
 
-    expect("cause" in error).toBe(false);
-    expect(error.cause).toBeUndefined();
+    expect(error).not.toHaveProperty("cause");
   });
 
   it("keeps the cause when one is passed", () => {
@@ -31,7 +29,7 @@ describe("IconError", () => {
       cause: underlying,
     });
 
-    expect(error.cause).toBe(underlying);
+    expect(error).toHaveProperty("cause", underlying);
   });
 
   it("keeps an explicit undefined cause", () => {
@@ -39,8 +37,7 @@ describe("IconError", () => {
       cause: undefined,
     });
 
-    expect("cause" in error).toBe(true);
-    expect(error.cause).toBeUndefined();
+    expect(error).toHaveProperty("cause", undefined);
   });
 });
 
@@ -101,7 +98,7 @@ describe("toIconError", () => {
     expect(error).toBeInstanceOf(IconError);
     expect(error.code).toBe("ANDROID_FAILED");
     expect(error.message).toBe("boom");
-    expect(error.cause).toBe(underlying);
+    expect(error).toHaveProperty("cause", underlying);
   });
 
   it("falls back to the given code when the error has no known code", () => {
@@ -116,6 +113,6 @@ describe("toIconError", () => {
 
     expect(error.code).toBe("WEB_FAILED");
     expect(error.message).toBe("something went wrong");
-    expect(error.cause).toBe("something went wrong");
+    expect(error).toHaveProperty("cause", "something went wrong");
   });
 });
