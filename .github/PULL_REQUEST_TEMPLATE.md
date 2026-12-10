@@ -7,7 +7,7 @@
 - [ ] `npm run lint && npm run typecheck && npm test` pass
 - [ ] Tests added or updated for behaviour changes
 - [ ] README / docs updated if the API or options changed
-- [ ] Changelog line under `## [Unreleased]`
+- [ ] User-visible change described above (for the changelog)
 
 ## Device testing (if native)
 

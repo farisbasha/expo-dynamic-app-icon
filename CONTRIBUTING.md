@@ -31,7 +31,7 @@ Expo Go cannot run it (native module): use a development build.
 - The config plugin (`plugin/`) generates every native file at prebuild. Add a test under `plugin/` for each change to
   generated output.
 - Do not document behaviour the OS does not allow (for example changing the icon without the app running).
-- Add a line under `## [Unreleased]` in `CHANGELOG.md` for user-visible changes.
+- Mention user-visible changes in your PR description; maintainers add the `CHANGELOG.md` entry at release time.
 - `npm run check:pack` must stay green: it checks what ships in the npm tarball.
 
 ## Reporting a device result
