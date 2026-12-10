@@ -118,6 +118,14 @@ The package contains native code. In Expo Go every call is a no-op (with one war
   <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/how-it-works-light.svg" alt="How it works: you call setAppIcon('dark'). On iOS the icon changes right away and iOS shows its own system alert; a silent change is an opt-in at build time. On Android the change is saved as pending, applied when the user leaves the app, and then the launcher shows the new icon. The default apply mode is 'background'; 'nextLaunch' and 'now' are also available." width="640">
 </picture>
 
+### Building with EAS Build
+
+[EAS Build](https://docs.expo.dev/build/introduction/) runs `npx expo prebuild` for you when your project has no `ios/` and `android/` folders, so the plugin generates the icons on the build server and you do not need to prebuild locally. If you do commit `ios/` and `android/`, EAS Build uses them as they are: run `npx expo prebuild --clean` locally after changing the icons and commit the result.
+
+- Commit the generated files: `expo-dynamic-app-icon-env.d.ts`, the previews module (`expo-dynamic-app-icon-previews.ts` by default) and the `.expo-dynamic-app-icon/previews/` folder. Your JavaScript imports the module, so it has to exist before prebuild runs. See [picker previews](#picker-previews).
+- Adding, removing or changing an icon needs a new build. An [EAS Update](https://docs.expo.dev/eas-update/introduction/) only ships JavaScript and assets, not native resources, so it cannot add icons (see the [FAQ](#faq)).
+- `.icon` (Liquid Glass) alternates need an iOS build image with Xcode 26.4 or newer.
+
 ## Configuration
 
 The plugin options are `{ icons, ios?, android?, typesFile?, previews? }`. A plain object of icons (the 3.x form) still works.
@@ -146,6 +154,8 @@ Each icon entry:
 **Icon names** must start with a letter and contain only letters, digits and underscores (`sunset`, `dark_mode`, `Icon2`). Names that differ only by case (`Dark` and `dark`) are rejected, and `default` is reserved. Paths are relative to the project root.
 
 An icon with only an `ios` entry does not exist on Android (and the other way round): `setAppIcon` rejects with `UNKNOWN_ICON` there, and `getAvailableIcons()` does not list it.
+
+Sizes, transparency, the Android safe zone and the `doctor` rule for each image are collected per platform in [docs/icon-assets.md](./docs/icon-assets.md).
 
 ## API
 
@@ -461,6 +471,10 @@ Coming from another package? Step-by-step guides with config and API mapping:
 **Does it work on web?** Yes, for the favicon and apple-touch-icon: see [Web](#web).
 
 **I upgraded from 3.x. What do I change?** Run `npx expo prebuild --clean`, wrap `setAppIcon` in `try`/`catch`, and commit the generated types file. The [upgrade guide](./docs/migrate/from-3x.md) has every step (including checking your icon names), and the [changelog](./CHANGELOG.md) has a full migration table.
+
+**Why does iOS show an alert every time the icon changes?** Apple's public API always shows it, and `setAppIcon` settles only after the user dismisses it. `ios.allowSilent: true` opts in to a private UIKit method that has skipped the alert on some iOS versions, at the risk of App Review rejection. See [iOS: the system alert](#ios-the-system-alert).
+
+**Why does the icon not change on Android until I leave the app?** Switching the launcher entry can make some launchers move the icon or close the app's task, so by default (`apply: "background"`) the change waits until no screen of the app is visible. Use `apply: "nextLaunch"` to wait for the next launch, or `apply: "now"` to apply it at once. See [Android: how switching works](#android-how-switching-works).
 
 **`expo-doctor` asks me to install `expo-modules-core`.** It is provided by `expo` and is declared as an optional peer dependency. Update to the latest version of this package; if you added `expo-modules-core` to your own `package.json`, you can remove it.
 

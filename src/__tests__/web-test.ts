@@ -1,6 +1,7 @@
 /**
  * @jest-environment jsdom
  */
+import { IconError } from "../errors";
 import {
   __resetWebIconsForTests,
   addIconChangeListener,
@@ -96,4 +97,45 @@ it("validates setThemeIcons and does nothing else (Android only)", async () => {
     code: "INVALID_ARGUMENT",
   });
   await expect(getIconState()).resolves.toMatchObject({ followingTheme: null });
+});
+
+describe("configureWebIcons input", () => {
+  const thrown = (run: () => void): unknown => {
+    try {
+      run();
+    } catch (error) {
+      return error;
+    }
+    throw new Error("expected configureWebIcons to throw");
+  };
+
+  it.each([
+    ["an empty favicon URL", ""],
+    ["an object without a favicon", {}],
+    ["a number", 42],
+  ])("rejects %s with INVALID_ARGUMENT naming the icon", (_label, source) => {
+    const error = thrown(() => configureWebIcons({ red: source as any }));
+    expect(error).toBeInstanceOf(IconError);
+    expect(error).toMatchObject({ code: "INVALID_ARGUMENT" });
+    expect((error as IconError).message).toContain('"red"');
+  });
+
+  it("keeps the previous configuration when a call throws", async () => {
+    configureWebIcons({ red: "/red.png" });
+    thrown(() => configureWebIcons({ blue: "/blue.png", red: 42 as any }));
+
+    expect(getAvailableIcons()).toEqual(["red"]);
+    await expect(setAppIcon("red")).resolves.toBe("red");
+    expect(icon()).toBe("/red.png");
+  });
+
+  it("goes back to the original favicon when the selected icon is configured away", async () => {
+    configureWebIcons({ red: "/red.png", blue: "/blue.png" });
+    await setAppIcon("red");
+    expect(icon()).toBe("/red.png");
+
+    configureWebIcons({ blue: "/blue.png" });
+    expect(icon()).toBe("/favicon.ico");
+    await expect(getAppIcon()).resolves.toBe("DEFAULT");
+  });
 });
