@@ -462,6 +462,10 @@ Coming from another package? Step-by-step guides with config and API mapping:
 
 **I upgraded from 3.x. What do I change?** Run `npx expo prebuild --clean`, wrap `setAppIcon` in `try`/`catch`, and commit the generated types file. The [upgrade guide](./docs/migrate/from-3x.md) has every step (including checking your icon names), and the [changelog](./CHANGELOG.md) has a full migration table.
 
+**Why does iOS show an alert every time the icon changes?** Apple's public API always shows it, and `setAppIcon` settles only after the user dismisses it. `ios.allowSilent: true` opts in to a private UIKit method that has skipped the alert on some iOS versions, at the risk of App Review rejection. See [iOS: the system alert](#ios-the-system-alert).
+
+**Why does the icon not change on Android until I leave the app?** Switching the launcher entry can make some launchers move the icon or close the app's task, so by default (`apply: "background"`) the change waits until no screen of the app is visible. Use `apply: "nextLaunch"` to wait for the next launch, or `apply: "now"` to apply it at once. See [Android: how switching works](#android-how-switching-works).
+
 **`expo-doctor` asks me to install `expo-modules-core`.** It is provided by `expo` and is declared as an optional peer dependency. Update to the latest version of this package; if you added `expo-modules-core` to your own `package.json`, you can remove it.
 
 ## Contributing
