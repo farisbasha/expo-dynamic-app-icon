@@ -72,6 +72,11 @@ export function SchedulesScreen() {
 
       <SectionLabel title="Rules" aside={<Text style={[styles.aside, { color: t.faint }]}>first match wins</Text>} />
       <Card style={styles.rulesCard}>
+        {schedule.rules.length === 0 ? (
+          <Text style={[styles.empty, { color: t.faint }]} testID="rules-empty">
+            No rules yet. Add one to the list in src/schedules.ts.
+          </Text>
+        ) : null}
         {schedule.rules.map((rule, index) => {
           const state = ruleState(rule, index, match?.index ?? null);
           const name = rule.icon ?? "DEFAULT";
@@ -94,7 +99,7 @@ export function SchedulesScreen() {
               )}
               <View style={styles.flex}>
                 <Text style={[styles.ruleId, { color: t.text }]} numberOfLines={1}>
-                  {rule.id}
+                  {rule.id ?? `Rule ${index + 1}`}
                 </Text>
                 <Text style={[styles.ruleMeta, { color: t.muted }]} numberOfLines={1}>
                   {iconLabel(name)} · {formatRuleDate(rule.from)} to {formatRuleDate(rule.to)}
@@ -151,6 +156,7 @@ const styles = StyleSheet.create({
   placeholderDot: { width: 14, height: 14, borderRadius: 7 },
   ruleId: { fontSize: 15, fontWeight: "600", letterSpacing: -0.2 },
   ruleMeta: { fontSize: 13, marginTop: 2 },
+  empty: { fontSize: 14, lineHeight: 20, paddingVertical: 12 },
   issue: { fontSize: 13, marginTop: 8, paddingHorizontal: 4 },
   resultRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   resultTitle: { fontSize: 16, fontWeight: "600", letterSpacing: -0.2 },
