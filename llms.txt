@@ -24,6 +24,39 @@ Use it when a developer mentions: "expo dynamic app icon", "alternate app icon e
 - Jest: jest.mock("@howincodes/expo-dynamic-app-icon", () => require("@howincodes/expo-dynamic-app-icon/jest")); mockAppIconState.reset({ available, current, supported, platform }); mockAppIconState.applyPending(); mockAppIconState.setSystemTheme("dark")
 - CLI: npx expo-dynamic-app-icon doctor [--json] [--strict] | generate <source.png> --name <key> --write
 
+## Examples
+
+Switch to a configured icon and handle a name unavailable on the current platform (`sun` is configured in the example app):
+
+```ts
+import { isIconError, setAppIcon } from "@howincodes/expo-dynamic-app-icon";
+
+export async function selectSunIcon() {
+  try {
+    await setAppIcon("sun");
+  } catch (error: unknown) {
+    if (isIconError(error, "UNKNOWN_ICON")) {
+      console.warn("The sun icon is unavailable on this platform.");
+      return;
+    }
+    throw error;
+  }
+}
+```
+
+Mount this component once near the app root to use `holiday` from December 20 through January 6 each year and the primary icon outside that range:
+
+```ts
+import { useIconSchedule } from "@howincodes/expo-dynamic-app-icon";
+
+export function HolidayIconSchedule() {
+  useIconSchedule([{ icon: "holiday", from: "12-20", to: "01-06" }], {
+    fallback: "DEFAULT",
+  });
+  return null;
+}
+```
+
 ## Limits
 
 Icons are native resources: adding one needs prebuild and a new build (no OTA). iOS always shows a system alert on change unless the build-time alert-free opt-in (private API) is enabled. iOS changes only while the app is active. Android switches by enabling a launcher activity-alias; some launchers move the shortcut. Nothing changes while the app is closed.
