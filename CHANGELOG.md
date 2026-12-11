@@ -2,6 +2,23 @@
 
 All notable changes to `@howincodes/expo-dynamic-app-icon` are listed here.
 
+## 4.0.2 (2026-12-12)
+
+No code changes. This release ships the new docs to the npm page.
+
+### Docs
+
+- README: "Building with EAS Build" section (#27) and FAQ entries for the iOS alert and the Android delay (#38).
+- New page on preparing icon images, with every size, transparency and safe-zone rule and the `doctor` code for each (#25).
+- Picker docs: an Expo Router settings-screen recipe (#26).
+- `llms.txt`: typed examples for switching icons and schedules (#39).
+
+### Tests
+
+- Direct unit tests for `IconError`/`isIconError`/`toIconError` (#24), the preview registry (#36), web icon configuration (#37) and the CLI plugin-config helpers (#44).
+
+Thanks to @TariQMah, @Beehtrix, @Divyanshgupta2580, @DYYKARE, @dev-sarthi and @IzonIcy for their first contributions.
+
 ## 4.0.1 (2026-12-10)
 
 ### Fixes
