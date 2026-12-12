@@ -7,9 +7,15 @@
 
 <p align="center"><strong>Let users pick your app's icon at runtime. One config plugin, iOS and Android.</strong></p>
 
+<p align="center">Change your Expo app's icon at runtime on iOS and Android: iOS 26 Liquid Glass, dark and tinted icons, Android adaptive and themed icons. Expo SDK 53+, in a development build (not Expo Go).</p>
+
 <p align="center">
   <a href="https://www.npmjs.com/package/@howincodes/expo-dynamic-app-icon"><img alt="npm" src="https://img.shields.io/npm/v/@howincodes/expo-dynamic-app-icon?color=9A5700"></a>
+  <a href="https://www.npmjs.com/package/@howincodes/expo-dynamic-app-icon"><img alt="npm downloads per week" src="https://img.shields.io/npm/dw/@howincodes/expo-dynamic-app-icon?color=9A5700"></a>
   <a href="https://github.com/farisbasha/expo-dynamic-app-icon/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/farisbasha/expo-dynamic-app-icon/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="#faq"><img alt="Expo SDK 53+" src="https://img.shields.io/badge/Expo%20SDK-53%2B-141B2D?logo=expo"></a>
+  <a href="#platform-behaviour"><img alt="platforms: iOS, Android, web" src="https://img.shields.io/badge/platforms-iOS%20%7C%20Android%20%7C%20web-141B2D"></a>
+  <a href="#api"><img alt="TypeScript types included" src="https://img.shields.io/badge/types-included-141B2D?logo=typescript"></a>
   <a href="./LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-141B2D"></a>
 </p>
 
@@ -117,6 +123,8 @@ The package contains native code. In Expo Go every call is a no-op (with one war
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/how-it-works-dark.svg">
   <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/how-it-works-light.svg" alt="How it works: you call setAppIcon('dark'). On iOS the icon changes right away and iOS shows its own system alert; a silent change is an opt-in at build time. On Android the change is saved as pending, applied when the user leaves the app, and then the launcher shows the new icon. The default apply mode is 'background'; 'nextLaunch' and 'now' are also available." width="640">
 </picture>
+
+**Coming from 3.x or another package?** Follow the [migration guides](./docs/migrate/README.md) (3.x, expo-alternate-app-icons, the outsung and mozzius packages, react-native-change-icon).
 
 ### Building with EAS Build
 

@@ -2,6 +2,21 @@
 
 All notable changes to `@howincodes/expo-dynamic-app-icon` are listed here.
 
+## 4.0.3 (2026-12-12)
+
+No code changes. This release updates the README and package keywords on the npm page.
+
+### Docs
+
+- README: the opening line now says what the package does, on which platforms and with which Expo SDK; badges for weekly downloads, Expo SDK 53+, platforms and bundled types; a pointer to the migration guides right after Quick start.
+- `package.json` keywords: the most-searched terms come first, plus `expo-alternate-app-icons`, `react-native-change-icon`, `app-icon-picker`, `change-icon` and `activity-alias`.
+
+### Tests
+
+- Unit tests for the CLI terminal UI helpers (#45).
+
+Thanks to @bugs0000 for their first contribution.
+
 ## 4.0.2 (2026-12-12)
 
 No code changes. This release ships the new docs to the npm page.
