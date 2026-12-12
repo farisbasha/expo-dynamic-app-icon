@@ -1,0 +1,12 @@
+// Type-checks the library's tests (src/__tests__), which tsconfig.json
+// excludes from the build. Jest runs them through Babel, which strips types
+// without checking them, so this is what catches a bad import or type in a
+// test. Not used by the build.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["./src"],
+  "exclude": []
+}
