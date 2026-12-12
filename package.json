@@ -44,7 +44,7 @@
     "expo-module": "expo-module",
     "open:ios": "open -a \"Xcode\" example/ios",
     "open:android": "open -a \"Android Studio\" example/android",
-    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p plugin",
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p plugin && tsc -p tsconfig.test.json && tsc -p plugin/tsconfig.test.json && tsc -p cli/tsconfig.test.json",
     "check:pack": "node scripts/check-pack.js",
     "test:src": "jest --config scripts/jest.src.config.js",
     "build:jest": "tsc -p tsconfig.jest.json"
@@ -90,6 +90,7 @@
   "devDependencies": {
     "@types/pngjs": "^6.0.5",
     "@types/react": "*",
+    "@types/react-test-renderer": "^19.3.1",
     "expo": "^55.0.0",
     "expo-module-scripts": "^4.0.0",
     "expo-modules-core": "*",
