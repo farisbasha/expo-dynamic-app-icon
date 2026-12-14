@@ -2,6 +2,22 @@
 
 All notable changes to `@howincodes/expo-dynamic-app-icon` are listed here.
 
+## 4.0.4 (2026-12-14)
+
+No code changes. This release ships the new README visuals to the npm page.
+
+### Docs
+
+- New example icons: Pipkin, an invented seedling mascot, in its everyday look, day and night, and seven festivals (Christmas, Diwali, Eid, Lunar New Year, Halloween, Holi, Valentine's Day). Each one has iOS light, dark and tinted images and Android foreground, background and monochrome layers; the two Liquid Glass `.icon` files are Pipkin too.
+- README: an animated hero where Pipkin's icon switches through the festivals on a home screen, a how-it-works diagram drawn with the same icons, new screenshots from the iOS 26 simulator, and a new social preview.
+- Example app: the Schedules tab is a festival calendar, with yearly rules for Valentine's Day, Halloween and Christmas and dated windows for Diwali, Lunar New Year, Eid and Holi.
+
+### Tests
+
+- Unit tests for `createPickerTheme` (#51), the CLI image helpers `crop` and `drawOver` (#52) and the native-state helpers in `src/shared.ts` (#53).
+
+Thanks to @TariQMah and @mehmetalikaner for their contributions.
+
 ## 4.0.3 (2026-12-12)
 
 No code changes. This release updates the README and package keywords on the npm page.
