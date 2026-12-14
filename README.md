@@ -44,18 +44,18 @@ Alternate app icons need native setup on both platforms: asset catalogs and buil
 
 ## Screens
 
-The example app on an iPhone 16 simulator with iOS 26.4. The picker shows each icon's light or dark preview to match the system theme.
+The example app on an iPhone 16 simulator with iOS 26.4. Its icons are Pipkin, an invented mascot, in its everyday look, day and night, seven festivals and two Liquid Glass icons. The picker follows the system theme.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/screens/picker-light.png" alt="The example app's icon picker in light mode: eight icons in a grid, Daylight selected, with apply-mode options below." width="280">
+  <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/screens/picker-light.png" alt="The example app's icon picker in light mode: fourteen Pipkin icons in a grid (Default, Day, Night, Themed, Christmas, Diwali, Eid, Lunar NY, Halloween, Holi, Valentine's, Glass, Glass Night, Graphite), Diwali selected." width="280">
   &nbsp;&nbsp;
-  <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/screens/picker-dark.png" alt="The same picker in dark mode with the Holiday icon selected; every preview uses its dark variant." width="280">
+  <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/screens/picker-dark.png" alt="The same picker in dark mode with the Christmas icon selected." width="280">
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/screens/home-styles.png" alt="The app's icon on the home screen after five switches: Holiday in the default style, Moon in dark, the Sun Liquid Glass icon in dark, Sun tinted, and Moon in the clear style." width="640">
+  <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/screens/home-styles.png" alt="The app's icon on the home screen after five switches: Diwali in the default style, Christmas in the dark style (its dark variant), the Glass Liquid Glass icon, Lunar New Year in the tinted style, and Glass Night in the clear style." width="640">
   <br>
-  <sub>Home screen after switching: Holiday (default) · Moon (dark) · Sun, Liquid Glass (dark) · Sun (tinted) · Moon (clear)</sub>
+  <sub>Home screen after switching: Diwali (default) · Christmas (dark) · Glass, Liquid Glass (default) · Lunar New Year (tinted) · Glass Night (clear)</sub>
 </p>
 
 ## Quick start
@@ -367,8 +367,8 @@ import { getIconPreview } from "@howincodes/expo-dynamic-app-icon";
 
 ```ts
 useIconSchedule([
-  { icon: "holiday", from: "12-20", to: "12-26" }, // every year
-  { icon: "launch", from: "2027-03-01", to: "2027-03-07" },
+  { icon: "diwali", from: "2027-10-26", to: "2027-11-01" }, // once: Diwali moves every year
+  { icon: "christmas", from: "12-20", to: "12-26" }, // every year
 ]);
 ```
 

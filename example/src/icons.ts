@@ -44,7 +44,7 @@ const LABELS: Record<string, string> = {
   christmas: "Christmas",
   diwali: "Diwali",
   eid: "Eid",
-  lunarNewYear: "Lunar New Year",
+  lunarNewYear: "Lunar NY",
   halloween: "Halloween",
   holi: "Holi",
   valentine: "Valentine's",
