@@ -19,7 +19,7 @@ import {
 import { AppState, Linking } from "react-native";
 
 import { type LinkResult, printResult, runLink } from "./deepLinks";
-import { buildDemoRules } from "./schedules";
+import { buildFestivalRules } from "./schedules";
 
 export type Tone = "neutral" | "accent" | "success" | "danger";
 
@@ -236,7 +236,7 @@ export function ShowcaseProvider({ children }: { children: ReactNode }) {
   const [scheduleEnabled, setScheduleEnabled] = useState(false);
   const [fallbackToDefault, setFallbackToDefault] = useState(false);
   const [scheduleLog, setScheduleLog] = useState<LogEntry[]>([]);
-  const rules = useMemo(() => buildDemoRules(new Date()), []);
+  const rules = useMemo(() => buildFestivalRules(new Date()), []);
   const schedule = useIconSchedule(rules, {
     enabled: scheduleEnabled,
     apply: applyMode,

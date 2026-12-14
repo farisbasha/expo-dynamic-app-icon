@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/hero-dark.svg">
-  <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/hero-light.svg" alt="@howincodes/expo-dynamic-app-icon: switch your app icon at runtime, on iOS and Android. A phone home screen shows an app whose icon has just switched to its dark look; its default look waits above it, its tinted and clear looks below." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/hero-dark.gif">
+  <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/hero-light.gif" alt="@howincodes/expo-dynamic-app-icon: switch your app icon at runtime, on iOS and Android. A phone home screen with Weather, Music, Maps, Camera, Calendar, Clock and Mail apps around Pipkin, the example app. Pipkin's icon, a round seedling mascot, switches through its looks while the matching call is shown: setAppIcon(null) for the everyday icon, then 'christmas' (a Santa hat), 'diwali' (clay lamps and lights), 'eid' (a crescent moon and a lantern), 'lunarNewYear' (a red lantern and mandarins), 'halloween' (a pumpkin and bats), 'holi' (colour powder) and 'valentine' (a heart)." width="100%">
 </picture>
 
 <h1 align="center">expo-dynamic-app-icon</h1>
@@ -121,7 +121,7 @@ The package contains native code. In Expo Go every call is a no-op (with one war
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/how-it-works-dark.svg">
-  <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/how-it-works-light.svg" alt="How it works: you call setAppIcon('dark'). On iOS the icon changes right away and iOS shows its own system alert; a silent change is an opt-in at build time. On Android the change is saved as pending, applied when the user leaves the app, and then the launcher shows the new icon. The default apply mode is 'background'; 'nextLaunch' and 'now' are also available." width="640">
+  <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/how-it-works-light.svg" alt="How it works, shown with the example app's Pipkin icon: you call setAppIcon('christmas'). On iOS the icon changes right away, from Pipkin's everyday icon to its Christmas icon, and iOS shows its own system alert; a silent change is an opt-in at build time. On Android the change is saved as pending, applied when the user leaves the app, and then the launcher shows the new icon. The default apply mode is 'background'; 'nextLaunch' and 'now' are also available." width="640">
 </picture>
 
 **Coming from 3.x or another package?** Follow the [migration guides](./docs/migrate/README.md) (3.x, expo-alternate-app-icons, the outsung and mozzius packages, react-native-change-icon).
