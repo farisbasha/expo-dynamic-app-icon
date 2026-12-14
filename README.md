@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/hero-dark.svg">
-  <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/hero-light.svg" alt="@howincodes/expo-dynamic-app-icon: switch your app icon at runtime, on iOS and Android. A phone home screen shows an app whose icon has just switched to its dark look; its default look waits above it, its tinted and clear looks below." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/hero-dark.gif">
+  <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/hero-light.gif" alt="@howincodes/expo-dynamic-app-icon: switch your app icon at runtime, on iOS and Android. A phone home screen with invented apps (Sketch, Pulse, Waves, Snaps, Chatter, Bowl, Tasks) around Pipkin, the example app. Pipkin's icon, a round seedling mascot, switches through its looks while the matching call is shown: setAppIcon(null) for the everyday icon, then 'christmas' (a Santa hat), 'diwali' (clay lamps and lights), 'eid' (a crescent moon and a lantern), 'lunarNewYear' (a red lantern and mandarins), 'halloween' (a pumpkin and bats), 'holi' (colour powder) and 'valentine' (a heart)." width="100%">
 </picture>
 
 <h1 align="center">expo-dynamic-app-icon</h1>
@@ -44,18 +44,18 @@ Alternate app icons need native setup on both platforms: asset catalogs and buil
 
 ## Screens
 
-The example app on an iPhone 16 simulator with iOS 26.4. The picker shows each icon's light or dark preview to match the system theme.
+The example app on an iPhone 16 simulator with iOS 26.4. Its icons are Pipkin, an invented mascot, in its everyday look, day and night, seven festivals and two Liquid Glass icons. The picker follows the system theme.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/screens/picker-light.png" alt="The example app's icon picker in light mode: eight icons in a grid, Daylight selected, with apply-mode options below." width="280">
+  <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/screens/picker-light.png" alt="The example app's icon picker in light mode: fourteen Pipkin icons in a grid (Default, Day, Night, Themed, Christmas, Diwali, Eid, Lunar NY, Halloween, Holi, Valentine's, Glass, Glass Night, Graphite), Diwali selected." width="280">
   &nbsp;&nbsp;
-  <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/screens/picker-dark.png" alt="The same picker in dark mode with the Holiday icon selected; every preview uses its dark variant." width="280">
+  <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/screens/picker-dark.png" alt="The same picker in dark mode with the Christmas icon selected." width="280">
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/screens/home-styles.png" alt="The app's icon on the home screen after five switches: Holiday in the default style, Moon in dark, the Sun Liquid Glass icon in dark, Sun tinted, and Moon in the clear style." width="640">
+  <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/screens/home-styles.png" alt="The app's icon on the home screen after five switches: Diwali in the default style, Christmas in the dark style (its dark variant), the Glass Liquid Glass icon, Lunar New Year in the tinted style, and Glass Night in the clear style." width="640">
   <br>
-  <sub>Home screen after switching: Holiday (default) · Moon (dark) · Sun, Liquid Glass (dark) · Sun (tinted) · Moon (clear)</sub>
+  <sub>Home screen after switching: Diwali (default) · Christmas (dark) · Glass, Liquid Glass (default) · Lunar New Year (tinted) · Glass Night (clear)</sub>
 </p>
 
 ## Quick start
@@ -121,7 +121,7 @@ The package contains native code. In Expo Go every call is a no-op (with one war
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/how-it-works-dark.svg">
-  <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/how-it-works-light.svg" alt="How it works: you call setAppIcon('dark'). On iOS the icon changes right away and iOS shows its own system alert; a silent change is an opt-in at build time. On Android the change is saved as pending, applied when the user leaves the app, and then the launcher shows the new icon. The default apply mode is 'background'; 'nextLaunch' and 'now' are also available." width="640">
+  <img src="https://raw.githubusercontent.com/farisbasha/expo-dynamic-app-icon/main/.github/assets/how-it-works-light.svg" alt="How it works, shown with the example app's Pipkin icon: you call setAppIcon('christmas'). On iOS the icon changes right away, from Pipkin's everyday icon to its Christmas icon, and iOS shows its own system alert; a silent change is an opt-in at build time. On Android the change is saved as pending, applied when the user leaves the app, and then the launcher shows the new icon. The default apply mode is 'background'; 'nextLaunch' and 'now' are also available." width="640">
 </picture>
 
 **Coming from 3.x or another package?** Follow the [migration guides](./docs/migrate/README.md) (3.x, expo-alternate-app-icons, the outsung and mozzius packages, react-native-change-icon).
@@ -367,8 +367,8 @@ import { getIconPreview } from "@howincodes/expo-dynamic-app-icon";
 
 ```ts
 useIconSchedule([
-  { icon: "holiday", from: "12-20", to: "12-26" }, // every year
-  { icon: "launch", from: "2027-03-01", to: "2027-03-07" },
+  { icon: "diwali", from: "2027-10-26", to: "2027-11-01" }, // once: Diwali moves every year
+  { icon: "christmas", from: "12-20", to: "12-26" }, // every year
 ]);
 ```
 

@@ -12,9 +12,9 @@ import { type ImageSourcePropType, Platform } from "react-native";
 import "../expo-dynamic-app-icon-previews";
 
 /**
- * Fallback previews, used when the generated module has no entry: the `preview.png` that
- * `expo-dynamic-app-icon generate` wrote next to each icon, plus flat renders
- * of the primary icon and the Liquid Glass (.icon) alternates. Icons without
+ * Fallback previews, used when the generated module has no entry: a 192px
+ * `preview.png` next to each icon, plus flat renders of the Liquid Glass
+ * (.icon) alternates. Icons without
  * an entry (for example one added later) still show up, with the picker's
  * neutral tile.
  */
@@ -23,29 +23,44 @@ const PREVIEWS: Record<string, ImageSourcePropType> = {
   light: require("../assets/icons/light/preview.png"),
   dark: require("../assets/icons/dark/preview.png"),
   themed: require("../assets/icons/themed/preview.png"),
-  holiday: require("../assets/icons/holiday/preview.png"),
-  sun: require("../assets/icons/previews/sun.png"),
-  moon: require("../assets/icons/previews/moon.png"),
+  christmas: require("../assets/icons/christmas/preview.png"),
+  diwali: require("../assets/icons/diwali/preview.png"),
+  eid: require("../assets/icons/eid/preview.png"),
+  lunarNewYear: require("../assets/icons/lunarNewYear/preview.png"),
+  halloween: require("../assets/icons/halloween/preview.png"),
+  holi: require("../assets/icons/holi/preview.png"),
+  valentine: require("../assets/icons/valentine/preview.png"),
+  glass: require("../assets/icons/previews/glass.png"),
+  glassNight: require("../assets/icons/previews/glassNight.png"),
   iosOnly: require("../assets/icons/iosOnly/preview.png"),
   androidOnly: require("../assets/icons/androidOnly/preview.png"),
 };
 
+/** Pipkin, the example's mascot, in every look: day and night, seven festivals, two Liquid Glass icons. */
 const LABELS: Record<string, string> = {
-  light: "Daylight",
-  dark: "Midnight",
+  light: "Day",
+  dark: "Night",
   themed: "Themed",
-  holiday: "Holiday",
-  sun: "Sun",
-  moon: "Moon",
+  christmas: "Christmas",
+  diwali: "Diwali",
+  eid: "Eid",
+  lunarNewYear: "Lunar NY",
+  halloween: "Halloween",
+  holi: "Holi",
+  valentine: "Valentine's",
+  glass: "Glass",
+  glassNight: "Glass Night",
   iosOnly: "Graphite",
   androidOnly: "Tide",
 };
 
+const FESTIVALS = ["christmas", "diwali", "eid", "lunarNewYear", "halloween", "holi", "valentine"];
+
 /** Names configured for this platform in example/app.json, used when the native module is missing. */
 const CONFIGURED: string[] =
   Platform.OS === "android"
-    ? ["light", "dark", "themed", "holiday", "androidOnly"]
-    : ["light", "dark", "themed", "holiday", "sun", "moon", "iosOnly"];
+    ? ["light", "dark", "themed", ...FESTIVALS, "androidOnly"]
+    : ["light", "dark", "themed", ...FESTIVALS, "glass", "glassNight", "iosOnly"];
 
 /** Icon names built into this binary, or the configured ones when the module is missing (Expo Go, web). */
 export function listIconNames(): IconName[] {
