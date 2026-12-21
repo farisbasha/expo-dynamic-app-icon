@@ -2,6 +2,33 @@
 
 All notable changes to `@howincodes/expo-dynamic-app-icon` are listed here.
 
+## 4.1.0 (2026-12-21)
+
+Additive release: nothing changes for existing code.
+
+### Added
+
+- **Drop-in API for `expo-alternate-app-icons`**: `supportsAlternateIcons`, `setAlternateAppIcon(name | null, options?)`, `getAppIconName()` and `resetAppIcon(options?)`, with the same return values (`null` for the primary icon). They switch Android at once (`apply: "now"`), like that package; pass `{ apply: "background" }` to wait until the user leaves the app. Also exported from the Jest mock and on web.
+- **The `expo-alternate-app-icons` plugin config**: an array of `{ name, ios, android }` or of image paths. Names are converted to PascalCase exactly as that package does, so Android alias names, and the icon users picked, stay the same. Switching packages is a change of package name.
+- `getAppIconSync()`: the current icon, synchronously (`"DEFAULT"` for the primary icon). A drop-in for the synchronous `getAppIcon()` of `@mozzius/expo-dynamic-app-icon`.
+- Expo SDK 52 support. The peer range is now `expo >= 52`.
+
+### Fixed
+
+- iOS: the current icon is read on the main thread only, and cached for the synchronous getter.
+- iOS: switching to an icon is no longer skipped when iOS still reports an icon name from another package (one without the `AppIcon-` prefix) that matches the requested name.
+
+### Tests and CI
+
+- New workflow `Expo SDKs`: fresh apps from the official templates on Expo SDK 52, 53, 55 and 58 install the packed package, type-check a screen that calls every function, prebuild and build for Android; SDK 52 and 58 also build for the iOS simulator. It also runs weekly.
+- New workflow `Migration from expo-alternate-app-icons`: on an Android emulator, an app built with `expo-alternate-app-icons` 8.0.0 picks an icon (which disables `MainActivity`), then an update built with this package is installed, for a normal update (three times; it waits up to 60 s for Android to deliver `MY_PACKAGE_REPLACED`, which took up to 13 s right after boot) and for a force-stopped app (repaired at the first launch). Checks the user keeps the icon, has one launcher entry, and that deep links open the app.
+- Unit tests for the compatible API, the array config and the PascalCase conversion.
+
+### Docs
+
+- README: what sets the package apart, a comparison with `expo-alternate-app-icons` 11.0.0, and short migration sections for `expo-alternate-app-icons` and `@mozzius/expo-dynamic-app-icon`.
+- The `expo-alternate-app-icons` migration guide is now a package-name change; the mozzius guide covers SDK 52 and `getAppIconSync()`.
+
 ## 4.0.4 (2026-12-14)
 
 No code changes. This release ships the new README visuals to the npm page.

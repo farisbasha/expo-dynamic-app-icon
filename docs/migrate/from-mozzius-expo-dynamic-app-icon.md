@@ -4,7 +4,7 @@ This guide is for apps that use [`@mozzius/expo-dynamic-app-icon`](https://githu
 
 ## Why switch
 
-- The package has had no release since January 2026. This one is maintained.
+- The package has had no release since January 2026 (1.8.1) and supports Expo SDK 52 to 54. This one is maintained and tested on SDK 52, 53, 55 and 58.
 - iOS 18 dark and tinted variants, Android adaptive icons and an Android monochrome (themed) layer.
 - On Android, `MainActivity` is never disabled, so deep links, notification taps and `expo run:android` keep working while an alternate icon is active.
 - Android changes are applied when the user leaves the app and are saved to disk. The app is not moved to the back or killed.
@@ -14,14 +14,14 @@ This guide is for apps that use [`@mozzius/expo-dynamic-app-icon`](https://githu
 
 ## 1. Config mapping
 
-| `@mozzius/expo-dynamic-app-icon` | `@howincodes/expo-dynamic-app-icon` 4.0 |
+| `@mozzius/expo-dynamic-app-icon` | `@howincodes/expo-dynamic-app-icon` 4.1 |
 | --- | --- |
 | Plugin string (their README writes `"expo-dynamic-app-icon"`; use whatever string is in your config now) | `"@howincodes/expo-dynamic-app-icon"` |
 | Options: an object, one key per icon | The same object works as it is. The 4.0 form wraps it as `{ icons: { ... } }`. |
 | `"<name>": { "ios": "./a.png" }` | `"<name>": { "ios": "./a.png" }` (same; a 1024×1024 PNG) |
 | `"<name>": { "android": "./a.png" }` | `"<name>": { "android": "./a.png" }` (same; legacy icon plus round icon) |
 | `ios` only or `android` only (an icon for one platform) | Same. An icon with one entry does not exist on the other platform. |
-| `"prerendered": true` | Not needed and not supported. Remove it. |
+| `"prerendered": true` | Not needed. It is ignored, so it can stay; remove it when convenient. |
 | (no dark or tinted) | `ios: { light, dark?, tinted? }` |
 | (no adaptive icon) | `android: { foregroundImage, backgroundColor }`, plus optional `backgroundImage`, `monochromeImage`, `label` |
 | (none) | `ios.icon` (Liquid Glass), `ios.allowSilent`, `android.retiredIcons`, `typesFile` |
@@ -46,10 +46,10 @@ After:
 
 ## 2. API mapping
 
-| `@mozzius/expo-dynamic-app-icon` | `@howincodes/expo-dynamic-app-icon` 4.0 |
+| `@mozzius/expo-dynamic-app-icon` | `@howincodes/expo-dynamic-app-icon` 4.1 |
 | --- | --- |
 | `setAppIcon(name \| null): IconName \| "DEFAULT" \| false` (synchronous) | `await setAppIcon(name \| null, options?): Promise<IconName \| "DEFAULT">`. Rejects with `IconError` instead of returning `false`. |
-| `getAppIcon(): IconName \| "DEFAULT"` (synchronous) | `await getAppIcon()`: asynchronous, same values. |
+| `getAppIcon(): IconName \| "DEFAULT"` (synchronous) | `getAppIconSync()`: synchronous, same values (4.1+). Or `await getAppIcon()`. |
 | `IconName` | `IconName`. A union of your keys after prebuild. |
 | (none) | `getIconState()`, `getAvailableIcons()`, `isSupported()`, `addIconChangeListener()`, `useAppIcon()`, `<AppIconPicker />`, `useIconSchedule()` |
 
@@ -76,15 +76,15 @@ try {
 const current = await getAppIcon(); // "red" or "DEFAULT"
 ```
 
-If your code reads `getAppIcon()` during render, move it to state: use `useAppIcon()` (it returns `current`, `selected`, `pending` and a `setIcon` that never rejects), or call `getAppIcon()` in an effect.
+If your code reads `getAppIcon()` during render, replace it with `getAppIconSync()`, which returns the same values synchronously. For UI that should update when the icon changes, `useAppIcon()` returns `current`, `selected`, `pending` and a `setIcon` that never rejects.
 
 ## 3. Steps
 
-1. Make sure the app is on Expo SDK 53 or newer.
+1. Make sure the app is on Expo SDK 52 or newer (the same range `@mozzius/expo-dynamic-app-icon` 1.8 supports, and newer SDKs up to 58).
 2. Remove the old package: `npm uninstall @mozzius/expo-dynamic-app-icon` (for the fork: `@bsky.app/expo-dynamic-app-icon`).
 3. Install ours: `npx expo install @howincodes/expo-dynamic-app-icon`
-4. In `app.json` / `app.config.*`, change the plugin string. Delete `prerendered`. Keep your icon keys as they are (see the next section).
-5. Change the imports. Make `setAppIcon` and `getAppIcon` `await`ed calls and replace `=== false` checks with `try`/`catch`.
+4. In `app.json` / `app.config.*`, change the plugin string. Keep your icon keys as they are (see the next section).
+5. Change the imports. Make `setAppIcon` an `await`ed call and replace `=== false` checks with `try`/`catch`. Replace synchronous `getAppIcon()` reads with `getAppIconSync()`.
 6. Check the setup: `npx expo-dynamic-app-icon doctor`
 7. Regenerate the native projects: `npx expo prebuild --clean`, then build again (`npx expo run:ios`, `npx expo run:android` or an EAS build). A JavaScript reload is not enough.
 8. Commit the generated `expo-dynamic-app-icon-env.d.ts` (the typed icon names) and make sure your `tsconfig.json` includes it.
@@ -103,7 +103,7 @@ Differences to know about:
 
 ## 5. Gotchas
 
-- **Everything is asynchronous now.** The old calls were synchronous and returned `false` on failure; a missing `await` or a leftover `=== false` check will not fail loudly.
+- **`setAppIcon` and `getAppIcon` are asynchronous.** The old calls were synchronous and returned `false` on failure; a missing `await` or a leftover `=== false` check will not fail loudly. `getAppIconSync()` is the synchronous getter.
 - **The old package closed the app on Android** after `setAppIcon` (it sends the task to the back and kills the process shortly after). Ours does not. By default the change is applied when the user leaves the app, and you can use `{ apply: "now" }` or `{ apply: "nextLaunch" }`. Show the pending state if you want: `getIconState().pending`.
 - **iOS alert.** The old package uses Apple's public API, so iOS already shows its alert. That does not change. Ours has an optional private-API path (`ios.allowSilent`), off by default, not reliable on iOS 26.1 and later and risky in App Review.
 - **Android files.** Single-image icons are written as `ic_launcher_dynamic_<key>.png`. If you reference the old `@mipmap/<key>` resources by hand in your own native code, point them at the new names.

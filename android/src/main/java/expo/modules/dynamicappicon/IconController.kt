@@ -285,6 +285,22 @@ internal object IconController {
 
   fun currentIcon(): String = state()["current"] as String
 
+  /**
+   * Read-only, callable from any thread (it only queries PackageManager). Backs
+   * the synchronous `getAppIconSync()`. A change still being applied on the
+   * icon thread may not be visible yet.
+   */
+  fun currentIconSnapshot(): String {
+    val app = appContext ?: return DEFAULT_ICON
+    val reg = registry ?: return DEFAULT_ICON
+    return try {
+      IconReconciler(reg.config).current(AndroidComponentStore(app))
+    } catch (e: Exception) {
+      Log.w(TAG, "Reading the current icon failed", e)
+      DEFAULT_ICON
+    }
+  }
+
   // ---------------------------------------------------------------- theme
 
   private fun isNight(configuration: Configuration) =

@@ -1,3 +1,4 @@
+import { createCompat } from "./compat";
 import { IconError } from "./errors";
 import {
   DEFAULT_ICON,
@@ -20,6 +21,7 @@ import type {
 
 export * from "./types";
 export * from "./extras";
+export type { AlternateIconInput } from "./compat";
 export { IconError, isIconError } from "./errors";
 export {
   addIconPreviewsListener,
@@ -232,6 +234,10 @@ export async function getAppIcon(): Promise<AppIconName> {
   return current as AppIconName;
 }
 
+export function getAppIconSync(): AppIconName {
+  return current as AppIconName;
+}
+
 export async function getIconState(): Promise<IconState> {
   return state();
 }
@@ -256,6 +262,17 @@ export function addIconChangeListener(
     },
   };
 }
+
+const compat = createCompat({ setAppIcon, getAppIconSync, isSupported });
+
+/**
+ * Read when the module loads. On web icons are registered at runtime with
+ * `configureWebIcons`, so call `isSupported()` after registering instead.
+ */
+export const supportsAlternateIcons: boolean = isSupported();
+export const setAlternateAppIcon = compat.setAlternateAppIcon;
+export const getAppIconName = compat.getAppIconName;
+export const resetAppIcon = compat.resetAppIcon;
 
 /** For tests only: forget registered icons and the current choice. */
 export function __resetWebIconsForTests() {

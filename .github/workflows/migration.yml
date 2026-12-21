@@ -1,0 +1,103 @@
+name: Migration from expo-alternate-app-icons
+
+# On an Android emulator: build an app with expo-alternate-app-icons 8.0.0,
+# pick an alternate icon (8.0.0 disables MainActivity when it switches), then
+# install an update of the same app built with this package, changing only
+# the package name in app.json and the import. Checks that the user keeps
+# their icon, has exactly one launcher entry, and that deep links open the app.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "android/**"
+      - "plugin/src/android.ts"
+      - "plugin/src/icons.ts"
+      - "src/compat.ts"
+      - "scripts/migration-test/**"
+      - ".github/workflows/migration.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CI: "1"
+  EXPO_NONINTERACTIVE: "1"
+  SDK: "55"
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Pack this package
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build && npm run build:jest && npm run build:plugin && npm run build:cli
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP"/howincodes-expo-dynamic-app-icon-*.tgz "$RUNNER_TEMP/package.tgz"
+
+      - name: Create the app
+        run: |
+          npx --yes create-expo-app@latest "$RUNNER_TEMP/app" --template "blank-typescript@sdk-$SDK" --no-install
+          cd "$RUNNER_TEMP/app"
+          npm install --no-audit --no-fund
+
+      - name: Build with expo-alternate-app-icons 8.0.0
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          npm install --no-audit --no-fund expo-alternate-app-icons@8.0.0
+          node "$GITHUB_WORKSPACE/scripts/migration-test/setup.js" . expo-alternate-app-icons
+          npx expo prebuild --platform android --clean --no-install
+          (cd android && ./gradlew --console=plain -PreactNativeArchitectures=x86_64 :app:assembleRelease)
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/old.apk"
+
+      - name: Build the update with this package
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          npm uninstall --no-audit --no-fund expo-alternate-app-icons
+          npm install --no-audit --no-fund "$RUNNER_TEMP/package.tgz"
+          node "$GITHUB_WORKSPACE/scripts/migration-test/setup.js" . @howincodes/expo-dynamic-app-icon
+          npx expo prebuild --platform android --clean --no-install
+          grep -o 'android:name="[^"]*MainActivity[^"]*"' android/app/src/main/AndroidManifest.xml | sort -u
+          (cd android && ./gradlew --console=plain -PreactNativeArchitectures=x86_64 :app:assembleRelease)
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/new.apk"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Update on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: DUMP_DIR="$RUNNER_TEMP/dumps" bash scripts/migration-test/device.sh "$RUNNER_TEMP/old.apk" "$RUNNER_TEMP/new.apk"
+
+      - name: Upload device dumps
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: migration-device-dumps
+          path: ${{ runner.temp }}/dumps
+          if-no-files-found: ignore

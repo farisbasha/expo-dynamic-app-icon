@@ -1,0 +1,180 @@
+name: Expo SDKs
+
+# Proves the supported Expo SDK range. For each SDK it creates a fresh app
+# from the official template, installs the packed package (the same tarball
+# npm would publish), adds two alternate icons, type-checks a screen that
+# calls every function, prebuilds and compiles a debug build. The oldest and
+# newest SDKs are also built for the iOS simulator.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "ios/**"
+      - "android/**"
+      - "plugin/**"
+      - "src/**"
+      - "scripts/sdk-smoke/**"
+      - "package.json"
+      - "expo-module.config.json"
+      - ".github/workflows/sdk-matrix.yml"
+  schedule:
+    # Weekly, to catch a new SDK release breaking the package.
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CI: "1"
+  EXPO_NONINTERACTIVE: "1"
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build and pack
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build && npm run build:jest && npm run build:plugin && npm run build:cli
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP"/howincodes-expo-dynamic-app-icon-*.tgz "$RUNNER_TEMP/package.tgz"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: ${{ runner.temp }}/package.tgz
+
+  android:
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { sdk: 52, form: object }
+          - { sdk: 53, form: array }
+          - { sdk: 55, form: object }
+          - { sdk: 58, form: array }
+    name: android (SDK ${{ matrix.sdk }}, ${{ matrix.form }} config)
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: package
+          path: ${{ runner.temp }}
+      - name: Create the app
+        run: |
+          npx --yes create-expo-app@latest "$RUNNER_TEMP/app" --template "blank-typescript@sdk-${{ matrix.sdk }}" --no-install
+          cd "$RUNNER_TEMP/app"
+          npm install --no-audit --no-fund
+          npm install --no-audit --no-fund "$RUNNER_TEMP/package.tgz"
+          node -e 'const p=require("./package.json");console.log("expo", p.dependencies.expo, "react-native", p.dependencies["react-native"])'
+          node "$GITHUB_WORKSPACE/scripts/sdk-smoke/setup-app.js" . "${{ matrix.form }}"
+      - name: Typecheck
+        working-directory: ${{ runner.temp }}/app
+        run: npx tsc --noEmit
+      - name: Prebuild Android
+        working-directory: ${{ runner.temp }}/app
+        run: npx expo prebuild --platform android --no-install
+      - name: Check the launcher aliases
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          grep -o 'android:name="[^"]*MainActivity[^"]*"' "$MANIFEST" | sort -u
+          for alias in MainActivityDefault MainActivityChristmas MainActivityDiwaliNight; do
+            grep -q "dev.example.iconsmoke.$alias\"" "$MANIFEST" || { echo "missing $alias"; exit 1; }
+          done
+      - name: Debug build
+        working-directory: ${{ runner.temp }}/app/android
+        run: ./gradlew --console=plain -PreactNativeArchitectures=x86_64 :app:assembleDebug
+
+  ios:
+    needs: pack
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # SDK 52 (React Native 0.76) needs Xcode 16: its bundled fmt
+          # library does not compile with Xcode 26's clang.
+          - { sdk: 52, form: array, runner: macos-15, xcode: "Xcode_16" }
+          # Intel macOS 26, as in ios.yml.
+          - { sdk: 58, form: object, runner: macos-26-intel, xcode: "Xcode_" }
+    name: ios (SDK ${{ matrix.sdk }}, ${{ matrix.form }} config)
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select Xcode
+        run: |
+          XCODE=$(ls -d /Applications/${{ matrix.xcode }}*.app | grep -viE 'beta|_rc|release_candidate' | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v7
+        with:
+          name: package
+          path: ${{ runner.temp }}
+      - name: Create the app
+        run: |
+          npx --yes create-expo-app@latest "$RUNNER_TEMP/app" --template "blank-typescript@sdk-${{ matrix.sdk }}" --no-install
+          cd "$RUNNER_TEMP/app"
+          npm install --no-audit --no-fund
+          npm install --no-audit --no-fund "$RUNNER_TEMP/package.tgz"
+          node "$GITHUB_WORKSPACE/scripts/sdk-smoke/setup-app.js" . "${{ matrix.form }}"
+      - name: Prebuild iOS
+        working-directory: ${{ runner.temp }}/app
+        run: npx expo prebuild --platform ios --no-install
+      - name: Pod install
+        working-directory: ${{ runner.temp }}/app/ios
+        run: pod install
+      - name: Build for the simulator
+        working-directory: ${{ runner.temp }}/app/ios
+        run: |
+          WORKSPACE=$(ls -d *.xcworkspace | head -1)
+          SCHEME="${WORKSPACE%.xcworkspace}"
+          mkdir -p build
+          set +e
+          xcodebuild build \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath build/DerivedData \
+            ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES \
+            CODE_SIGNING_ALLOWED=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            > build/xcodebuild.log 2>&1
+          STATUS=$?
+          set -e
+          grep -E 'error:|\*\* BUILD' build/xcodebuild.log | tail -50 || true
+          if [ "$STATUS" -ne 0 ]; then tail -n 60 build/xcodebuild.log; fi
+          exit "$STATUS"
+      - name: Check the alternate icons in the built app
+        working-directory: ${{ runner.temp }}/app/ios
+        run: |
+          APP=$(ls -d build/DerivedData/Build/Products/Debug-iphonesimulator/*.app | head -1)
+          plutil -extract CFBundleIcons.CFBundleAlternateIcons json -o - "$APP/Info.plist" | tee /tmp/alternates.json
+          grep -q '"AppIcon-Christmas"' /tmp/alternates.json
+          grep -q '"AppIcon-DiwaliNight"' /tmp/alternates.json

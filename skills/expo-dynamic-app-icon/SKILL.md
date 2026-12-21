@@ -60,8 +60,12 @@ First match wins; ends inclusive; `"MM-DD"` repeats yearly and wraps over the ne
 
 - `setAppIcon(name, true | false)` becomes `setAppIcon(name)` or `setAppIcon(name, { apply: "now" })`.
 - `if (result === false)` becomes `try { await setAppIcon(name) } catch (e) { if (isIconError(e, "UNKNOWN_ICON")) ... }`.
-- From expo-alternate-app-icons or @mozzius/expo-dynamic-app-icon: move each icon into this
-  plugin's config (same keys), remove the old plugin, `npx expo prebuild --clean`, rebuild.
+- From expo-alternate-app-icons: change only the package name in the plugin entry and the imports.
+  The array config and `setAlternateAppIcon` / `getAppIconName` / `resetAppIcon` /
+  `supportsAlternateIcons` work as they are (4.1+). Then `npx expo prebuild --clean` and rebuild.
+- From @mozzius/expo-dynamic-app-icon: change the plugin string (the icon object works as is,
+  `prerendered` is ignored), `await setAppIcon` with `try`/`catch` instead of `=== false`, and use
+  `getAppIconSync()` where the code read `getAppIcon()` synchronously. Expo SDK 52+.
 
 ## Rules
 

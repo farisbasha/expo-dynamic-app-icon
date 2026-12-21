@@ -17,6 +17,7 @@
  * Every function is a `jest.fn` (when Jest is present), so you can assert calls
  * or override results. Use `mockAppIconState` to set up and reset the state.
  */
+import { createCompat } from "./compat";
 import { IconError, isIconError } from "./errors";
 import * as previews from "./previews";
 import {
@@ -40,6 +41,7 @@ import type {
 
 export * from "./types";
 export * from "./mockExtras";
+export type { AlternateIconInput } from "./compat";
 export { IconError, isIconError };
 
 type MockState = {
@@ -226,6 +228,10 @@ export const getAppIcon = fn(
   async (): Promise<AppIconName> => mock.current as AppIconName,
 );
 
+export const getAppIconSync = fn(
+  (): AppIconName => mock.current as AppIconName,
+);
+
 export const getIconState = fn(async (): Promise<IconState> => snapshot());
 
 export const getAvailableIcons = fn(
@@ -244,6 +250,17 @@ export const addIconChangeListener = fn(
     };
   },
 );
+
+const compat = createCompat({ setAppIcon, getAppIconSync, isSupported });
+
+/**
+ * A constant, like in the real package: `true`. For a test of the
+ * unsupported path, mock `isSupported` or `supportsAlternateIcons` yourself.
+ */
+export const supportsAlternateIcons: boolean = true;
+export const setAlternateAppIcon = fn(compat.setAlternateAppIcon);
+export const getAppIconName = fn(compat.getAppIconName);
+export const resetAppIcon = fn(compat.resetAppIcon);
 
 export const configureWebIcons = fn(
   (_icons: Partial<Record<IconName, WebIconSource>>): void => {},

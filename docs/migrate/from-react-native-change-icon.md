@@ -7,7 +7,7 @@ This guide is for apps that use [`react-native-change-icon`](https://github.com/
 Our config plugin runs at `npx expo prebuild`, so the app needs Expo's tooling:
 
 - **Expo app (managed or with prebuild):** you are ready.
-- **Bare React Native app:** first add Expo modules (`npx install-expo-modules@latest`) and let `expo prebuild` generate `ios/` and `android/` (continuous native generation). If you want to keep hand-edited native folders, this package is not a fit, because it relies on the plugin to create the aliases and the asset catalogs. Expo SDK 53 or newer is required.
+- **Bare React Native app:** first add Expo modules (`npx install-expo-modules@latest`) and let `expo prebuild` generate `ios/` and `android/` (continuous native generation). If you want to keep hand-edited native folders, this package is not a fit, because it relies on the plugin to create the aliases and the asset catalogs. Expo SDK 52 or newer is required.
 
 ## Why switch
 

@@ -102,3 +102,18 @@ describe("theme following (Android mode)", () => {
     });
   });
 });
+
+describe("expo-alternate-app-icons names", () => {
+  it("switch at once, read synchronously and use null for the primary icon", async () => {
+    mock.mockAppIconState.reset({ available: ["red"], platform: "android" });
+    expect(mock.supportsAlternateIcons).toBe(true);
+    expect(mock.getAppIconName()).toBeNull();
+    await expect(mock.setAlternateAppIcon("red")).resolves.toBe("red");
+    expect(mock.getAppIconName()).toBe("red");
+    expect(mock.getAppIconSync()).toBe("red");
+    await expect(mock.resetAppIcon()).resolves.toBeUndefined();
+    expect(mock.getAppIconName()).toBeNull();
+    expect(mock.setAlternateAppIcon).toHaveBeenCalledWith("red");
+    await expect(mock.setAlternateAppIcon("Default")).resolves.toBeNull();
+  });
+});
