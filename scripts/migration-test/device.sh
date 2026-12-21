@@ -94,7 +94,7 @@ broadcast_report() {
 # else the system is doing (right after boot it is busy), so the check waits
 # for the repair (up to WAIT_S) and prints the delay and the queue state.
 WAIT_S=120
-for RUN in 1 2 3; do
+for RUN in $(seq 1 "${UPDATE_RUNS:-6}"); do
   SCENARIO="update #$RUN"
   echo "===== scenario: $SCENARIO"
   pick_icon_with_old_package
