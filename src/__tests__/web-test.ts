@@ -7,7 +7,11 @@ import {
   addIconChangeListener,
   configureWebIcons,
   getAppIcon,
+  getAppIconName,
+  getAppIconSync,
   getAvailableIcons,
+  resetAppIcon,
+  setAlternateAppIcon,
   isSupported,
   getIconState,
   setAppIcon,
@@ -137,5 +141,17 @@ describe("configureWebIcons input", () => {
     configureWebIcons({ blue: "/blue.png" });
     expect(icon()).toBe("/favicon.ico");
     await expect(getAppIcon()).resolves.toBe("DEFAULT");
+  });
+});
+
+describe("expo-alternate-app-icons names", () => {
+  it("swap the favicon and report null for the primary icon", async () => {
+    configureWebIcons({ red: "/red.png" });
+    await expect(setAlternateAppIcon("red")).resolves.toBe("red");
+    expect(getAppIconName()).toBe("red");
+    expect(getAppIconSync()).toBe("red");
+    expect(icon()).toBe("/red.png");
+    await resetAppIcon();
+    expect(getAppIconName()).toBeNull();
   });
 });

@@ -6,6 +6,7 @@ import {
   looksLikeIconEntry,
   resolveIcons,
   resolveOptions,
+  toAlternateAppIconsName,
   validateIcons,
   validateFollowSystemTheme,
   validateRetiredIcons,
@@ -18,14 +19,80 @@ describe(resolveIcons, () => {
     expect(resolveIcons(undefined)).toEqual({});
   });
 
-  it("rejects the array form with a migration hint", () => {
-    expect(() => resolveIcons(["./a.png"])).toThrow(
-      /array form .* not supported/,
+  it("accepts the expo-alternate-app-icons array form", () => {
+    const icons = resolveIcons([
+      {
+        name: "icon-a",
+        ios: {
+          light: "./a.png",
+          dark: "./a-dark.png",
+          tinted: "./a-tinted.png",
+        },
+        android: { foregroundImage: "./a-fg.png", backgroundColor: "#001413" },
+      },
+      { name: "IconB", ios: "./b.png" },
+      { name: "iconC", android: { foregroundImage: "./c.png" } },
+    ]);
+    expect(icons).toEqual({
+      IconA: {
+        ios: {
+          light: "./a.png",
+          dark: "./a-dark.png",
+          tinted: "./a-tinted.png",
+        },
+        android: { foregroundImage: "./a-fg.png", backgroundColor: "#001413" },
+      },
+      IconB: { ios: "./b.png" },
+      // No background: a legacy icon, as expo-alternate-app-icons makes.
+      IconC: { android: "./c.png" },
+    });
+    expect(() => validateIcons(icons)).not.toThrow();
+  });
+
+  it("accepts the array of image paths, named after the file", () => {
+    expect(resolveIcons(["./assets/icon_c.png", "./assets/Gold.png"])).toEqual({
+      IconC: { ios: "./assets/icon_c.png", android: "./assets/icon_c.png" },
+      Gold: { ios: "./assets/Gold.png", android: "./assets/Gold.png" },
+    });
+  });
+
+  it("rejects bad array entries and duplicate converted names", () => {
+    expect(() => resolveIcons([42])).toThrow(/image path or \{ name/);
+    expect(() => resolveIcons([{ name: "a", ios: png, extra: 1 }])).toThrow(
+      /Unknown key "extra"/,
     );
+    expect(() =>
+      resolveIcons([
+        { name: "icon-a", ios: png },
+        { name: "IconA", ios: png },
+      ]),
+    ).toThrow(/Two icons are named "IconA"/);
+  });
+
+  it("keeps the reserved Default name rejected", () => {
+    expect(() =>
+      validateIcons(resolveIcons([{ name: "default", ios: png }])),
+    ).toThrow(/reserved/);
   });
 
   it("rejects non-object props", () => {
     expect(() => resolveIcons("red")).toThrow(/must be an object/);
+  });
+});
+
+describe(toAlternateAppIconsName, () => {
+  // Same results as toPascalCaseIconName in expo-alternate-app-icons 11.0.0,
+  // which decides the Android alias name (.MainActivity<Name>).
+  it.each([
+    ["icon-a", "IconA"],
+    ["key", "Key"],
+    ["myIcon", "MyIcon"],
+    ["my_icon two", "MyIconTwo"],
+    ["icon_c", "IconC"],
+    ["IconA", "IconA"],
+    ["Gold_Night", "Gold_Night"],
+  ])("%s -> %s", (input, output) => {
+    expect(toAlternateAppIconsName(input)).toBe(output);
   });
 });
 

@@ -35,6 +35,8 @@ export declare class ExpoDynamicAppIconNativeModule extends NativeModule<Events>
     dark: string | null,
   ): Promise<{ light: string; dark: string } | null>;
   getAppIcon(): Promise<string>;
+  /** Added in 4.1.0; missing in apps built with an older native module. */
+  getAppIconSync?(): string;
   getIconState(): Promise<NativeIconState>;
   getAvailableIcons(): string[];
   isSupported(): boolean;

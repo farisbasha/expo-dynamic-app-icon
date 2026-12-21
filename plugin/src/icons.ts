@@ -385,11 +385,7 @@ export function resolveIcons(props: unknown): IconSet {
     return {};
   }
   if (Array.isArray(props)) {
-    throw new DynamicAppIconConfigError(
-      "The array form of the plugin options is not supported. " +
-        "Pass an object instead, for example: " +
-        '["@howincodes/expo-dynamic-app-icon", { "red": { "ios": "./assets/red.png", "android": "./assets/red.png" } }]',
-    );
+    return fromAlternateAppIconsArray(props);
   }
   if (typeof props !== "object") {
     throw new DynamicAppIconConfigError(
@@ -397,6 +393,85 @@ export function resolveIcons(props: unknown): IconSet {
     );
   }
   return props as IconSet;
+}
+
+/**
+ * `expo-alternate-app-icons` turns names that start with a lowercase letter
+ * into PascalCase. Ported as it is (pchalupa/expo-alternate-app-icons
+ * plugin/src/utils.ts, 11.0.0), because the result is the Android alias name
+ * (`.MainActivity<Name>`) that keeps a user's chosen icon across the switch.
+ */
+export function toAlternateAppIconsName(name: string): string {
+  if (!/^[a-z]/.test(name)) return name;
+  return name
+    .replace(/[\s\-_]+/g, " ")
+    .replace(/([A-Z])/g, " $1")
+    .replace(
+      /\w+/g,
+      (word) => word[0].toUpperCase() + word.slice(1).toLowerCase(),
+    )
+    .replace(/\s+/g, "");
+}
+
+/**
+ * Without a background, `expo-alternate-app-icons` generates only a legacy
+ * (non-adaptive) icon from `foregroundImage`; the image-path form does that here.
+ */
+function fromAdaptiveIcon(android: unknown): AndroidIconSet {
+  if (
+    isPlainObject(android) &&
+    typeof android.foregroundImage === "string" &&
+    android.backgroundColor === undefined &&
+    android.backgroundImage === undefined
+  ) {
+    return android.foregroundImage;
+  }
+  return android as AndroidIconSet;
+}
+
+/**
+ * Convert the plugin options of `expo-alternate-app-icons` (an array of
+ * `{ name, ios, android }`, or of image paths) into an icon map, so an app
+ * can switch packages by changing only the plugin name. Names get the same
+ * PascalCase treatment as in that package, so Android alias names match.
+ */
+export function fromAlternateAppIconsArray(entries: unknown[]): IconSet {
+  const icons: IconSet = {};
+  for (const entry of entries) {
+    let name: string;
+    let icon: IconSetProps;
+    if (typeof entry === "string") {
+      name = path.parse(entry).name;
+      icon = { ios: entry, android: entry };
+    } else if (isPlainObject(entry) && typeof entry.name === "string") {
+      const { name: rawName, ios, android, ...rest } = entry;
+      const extra = Object.keys(rest);
+      if (extra.length) {
+        throw new DynamicAppIconConfigError(
+          `Unknown key "${extra[0]}" in the icon "${rawName}". Array entries take "name", "ios" and "android".`,
+        );
+      }
+      name = rawName as string;
+      icon = {};
+      if (ios !== undefined && ios !== null) icon.ios = ios as IosIconSet;
+      if (android !== undefined && android !== null) {
+        icon.android = fromAdaptiveIcon(android);
+      }
+    } else {
+      throw new DynamicAppIconConfigError(
+        `Each entry of the array form must be an image path or { name, ios?, android? }, received ${JSON.stringify(entry)}. ` +
+          'The object form is also accepted: { "icons": { "<name>": { "ios": ..., "android": ... } } }.',
+      );
+    }
+    const converted = toAlternateAppIconsName(name);
+    if (Object.prototype.hasOwnProperty.call(icons, converted)) {
+      throw new DynamicAppIconConfigError(
+        `Two icons are named "${converted}" after conversion to PascalCase.`,
+      );
+    }
+    icons[converted] = icon;
+  }
+  return icons;
 }
 
 /**

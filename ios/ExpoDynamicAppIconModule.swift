@@ -12,14 +12,24 @@ public class ExpoDynamicAppIconModule: Module {
   /// `isSupported()` stay synchronous. Refreshed on the main thread at startup.
   private var supportsAlternateIcons: Bool = !ProcessInfo.processInfo.isiOSAppOnMac
 
+  /// `alternateIconName` must be read on the main thread too. This cache backs
+  /// the synchronous `getAppIconSync()`: seeded from the last change this
+  /// module made, refreshed on the main thread at startup and after each change.
+  private static let lastIconDefaultsKey = "ExpoDynamicAppIcon.lastIcon"
+  private var cachedIcon: String = UserDefaults.standard.string(forKey: lastIconDefaultsKey) ?? defaultIcon
+
   public func definition() -> ModuleDefinition {
     Name("ExpoDynamicAppIcon")
 
     Events("onIconChange")
 
     OnCreate {
-      DispatchQueue.main.async { [weak self] in
-        self?.supportsAlternateIcons = UIApplication.shared.supportsAlternateIcons
+      if Thread.isMainThread {
+        self.refreshCache()
+      } else {
+        DispatchQueue.main.async { [weak self] in
+          self?.refreshCache()
+        }
       }
     }
 
@@ -32,14 +42,20 @@ public class ExpoDynamicAppIconModule: Module {
 
     AsyncFunction("getAppIcon") { (promise: Promise) in
       DispatchQueue.main.async {
-        promise.resolve(self.currentIcon())
+        promise.resolve(self.refreshCache())
       }
     }
 
     AsyncFunction("getIconState") { (promise: Promise) in
       DispatchQueue.main.async {
-        promise.resolve(self.state(current: self.currentIcon()))
+        promise.resolve(self.state(current: self.refreshCache()))
       }
+    }
+
+    /// Synchronous read for `getAppIconName()`. Never touches UIKit off the
+    /// main thread: returns the value cached on the main thread.
+    Function("getAppIconSync") { () -> String in
+      return self.cachedIcon
     }
 
     Function("getAvailableIcons") { () -> [String] in
@@ -78,6 +94,15 @@ public class ExpoDynamicAppIconModule: Module {
     return iconName
   }
 
+  /// Main thread only. Reads the live values into the caches.
+  @discardableResult
+  private func refreshCache() -> String {
+    supportsAlternateIcons = UIApplication.shared.supportsAlternateIcons
+    let current = currentIcon()
+    cachedIcon = current
+    return current
+  }
+
   private func state(current: String) -> [String: Any] {
     return ["current": current, "pending": NSNull(), "pendingApply": NSNull(), "selected": current]
   }
@@ -100,7 +125,10 @@ public class ExpoDynamicAppIconModule: Module {
       return
     }
     let label = name ?? defaultIcon
-    if currentIcon() == label {
+    let iconName = name.map { "\(Self.iconPrefix)\($0)" }
+    // Compare the raw names: an app that moved here from a package without the
+    // "AppIcon-" prefix can report "Name" while that icon set no longer exists.
+    if app.alternateIconName == iconName {
       // Nothing to change; avoid the system alert.
       promise.resolve(label)
       return
@@ -110,7 +138,6 @@ public class ExpoDynamicAppIconModule: Module {
       return
     }
 
-    let iconName = name.map { "\(Self.iconPrefix)\($0)" }
     // The completion handler runs only after the user dismisses the system
     // alert, so the promise can stay pending for a while. No timeout on purpose.
     let finish: (Error?) -> Void = { error in
@@ -125,7 +152,8 @@ public class ExpoDynamicAppIconModule: Module {
           }
           return
         }
-        let current = self.currentIcon()
+        let current = self.refreshCache()
+        UserDefaults.standard.set(current, forKey: Self.lastIconDefaultsKey)
         var event = self.state(current: current)
         event["type"] = "applied"
         self.sendEvent("onIconChange", event)

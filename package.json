@@ -102,7 +102,7 @@
     "xcode": "^3.0.1"
   },
   "peerDependencies": {
-    "expo": ">=53.0.0",
+    "expo": ">=52.0.0",
     "expo-modules-core": "*",
     "react": "*",
     "react-native": "*"

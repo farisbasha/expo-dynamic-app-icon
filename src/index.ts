@@ -1,6 +1,7 @@
 import { Platform } from "react-native";
 
 import NativeModule from "./ExpoDynamicAppIconModule";
+import { createCompat } from "./compat";
 import { toIconError } from "./errors";
 import {
   DEFAULT_ICON,
@@ -33,6 +34,7 @@ export {
   registerIconPreviews,
 } from "./previews";
 export * from "./extras";
+export type { AlternateIconInput } from "./compat";
 
 function warnUnavailable() {
   warnOnce(
@@ -146,6 +148,27 @@ export async function getAppIcon(): Promise<AppIconName> {
   return ((await NativeModule.getAppIcon()) || DEFAULT_ICON) as AppIconName;
 }
 
+/**
+ * Synchronous version of {@link getAppIcon}: the icon the home screen shows
+ * now, `"DEFAULT"` for the primary icon. On iOS the value is cached on the
+ * main thread (UIKit may not be read elsewhere) and refreshed after every
+ * change. In builds made before 4.1.0 it warns once and returns `"DEFAULT"`.
+ */
+export function getAppIconSync(): AppIconName {
+  if (!NativeModule) {
+    warnUnavailable();
+    return DEFAULT_ICON;
+  }
+  if (!NativeModule.getAppIconSync) {
+    warnOnce(
+      "sync-getter-missing",
+      "getAppIconSync() / getAppIconName() need the native module from 4.1.0 or newer. Rebuild the app (npx expo prebuild, then run:ios / run:android). Returning DEFAULT.",
+    );
+    return DEFAULT_ICON;
+  }
+  return (NativeModule.getAppIconSync() || DEFAULT_ICON) as AppIconName;
+}
+
 /** Current, pending and selected icon. */
 export async function getIconState(): Promise<IconState> {
   if (!NativeModule) {
@@ -199,3 +222,34 @@ export function addIconChangeListener(
 export function configureWebIcons(
   _icons: Partial<Record<IconName, WebIconSource>>,
 ): void {}
+
+const compat = createCompat({ setAppIcon, getAppIconSync, isSupported });
+
+/**
+ * `true` when the app icon can be changed here. The same as
+ * {@link isSupported}, read once when the module loads. Named like
+ * `expo-alternate-app-icons` so code written for it works unchanged.
+ */
+export const supportsAlternateIcons: boolean = isSupported();
+
+/**
+ * Switch to `name`, or to the primary icon with `null` (or `"Default"`).
+ * Resolves with the icon name, `null` for the primary icon. Named and shaped
+ * like `expo-alternate-app-icons`: on Android the change is applied at once
+ * (`apply: "now"`); pass `{ apply: "background" }` to wait until the user
+ * leaves the app. Rejects with an {@link IconError}.
+ */
+export const setAlternateAppIcon = compat.setAlternateAppIcon;
+
+/**
+ * The icon the home screen shows now, `null` for the primary icon.
+ * Synchronous. Named like `expo-alternate-app-icons`; see {@link getAppIconSync}.
+ */
+export const getAppIconName = compat.getAppIconName;
+
+/**
+ * Switch back to the primary icon. Like `setAlternateAppIcon(null)`, it is
+ * applied at once on Android unless you pass `{ apply: "background" }` or
+ * `{ apply: "nextLaunch" }`.
+ */
+export const resetAppIcon = compat.resetAppIcon;

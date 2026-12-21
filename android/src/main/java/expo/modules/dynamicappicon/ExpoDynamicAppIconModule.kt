@@ -71,6 +71,10 @@ class ExpoDynamicAppIconModule : Module() {
       )
     }
 
+    Function("getAppIconSync") {
+      IconController.currentIconSnapshot()
+    }
+
     Function("getAvailableIcons") {
       IconController.availableIcons()
     }
