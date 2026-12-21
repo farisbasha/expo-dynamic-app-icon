@@ -2,6 +2,12 @@
 
 All notable changes to `@howincodes/expo-dynamic-app-icon` are listed here.
 
+## Unreleased
+
+### Docs
+
+- [Troubleshooting](./docs/troubleshooting.md): the common problems by symptom (icon not changing on Android, app closing on a switch, deep links, two launcher icons after an update, cut-off or white-background icons, error codes), linked from the FAQ, `llms.txt` and `AGENTS.md`.
+
 ## 4.1.0 (2026-12-21)
 
 Additive release: nothing changes for existing code.
