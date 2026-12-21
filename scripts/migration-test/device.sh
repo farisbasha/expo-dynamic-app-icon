@@ -50,6 +50,8 @@ check_after() {
   count=$(launchers | wc -l | tr -d ' ')
   [ "$count" = "1" ] || fail "expected 1 launcher entry, found $count"
   launchers | grep -q "MainActivityIconA" || fail "the launcher entry is not IconA"
+  # Cold start, so the app logs the icon it reads at launch.
+  adb shell am force-stop "$PKG"
   adb logcat -c
   OUT=$(adb shell am start -W -a android.intent.action.VIEW -d "iconsmoke://ping" "$PKG" | tr -d '\r')
   echo "$OUT" | grep -E "Status|Error" || true
@@ -65,7 +67,9 @@ echo "===== scenario: $SCENARIO"
 pick_icon_with_old_package
 adb logcat -c
 adb install -r "$NEW" >/dev/null
-sleep 8
+sleep 10
+echo "--- log of the update"
+adb logcat -d | grep -iE "ExpoDynamicAppIcon|MY_PACKAGE_REPLACED|$PKG" | grep -viE "ICONSMOKE" | tail -40 || true
 state "after the update, before opening the app"
 check_after
 
