@@ -1,6 +1,9 @@
 name: Expo SDKs
 
-# Proves the supported Expo SDK range. For each SDK it creates a fresh app
+# Proves the supported Expo SDK range: every SDK from the oldest supported to
+# the newest is built for Android, the oldest and newest for iOS. The README
+# table "Expo SDK support" must list the same SDKs (plugin/src/__tests__/
+# sdk-table-test.ts checks it). For each SDK it creates a fresh app
 # from the official template, installs the packed package (the same tarball
 # npm would publish), adds two alternate icons, type-checks a screen that
 # calls every function, prebuilds and compiles a debug build. The oldest and
@@ -64,7 +67,10 @@ jobs:
         include:
           - { sdk: 52, form: object }
           - { sdk: 53, form: array }
+          - { sdk: 54, form: object }
           - { sdk: 55, form: object }
+          - { sdk: 56, form: array }
+          - { sdk: 57, form: object }
           - { sdk: 58, form: array }
     name: android (SDK ${{ matrix.sdk }}, ${{ matrix.form }} config)
     steps:
