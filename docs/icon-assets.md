@@ -57,6 +57,42 @@ The safe zone is a 66dp circle in the centre of the 108dp adaptive canvas. That 
 61% of the width, which no launcher mask shape clips. Artwork that reaches the edge of the image
 can be cut by round, squircle or teardrop masks.
 
+### Example: an adaptive icon with a background picture
+
+Use `backgroundImage` instead of `backgroundColor` when the background is a picture (a gradient,
+a pattern, a photo). It is scaled to cover the whole 108dp layer, and the launcher mask crops
+its edges, so keep nothing important near them. The foreground goes on top and still needs
+transparency around the artwork.
+
+```json
+{
+  "expo": {
+    "plugins": [
+      [
+        "@howincodes/expo-dynamic-app-icon",
+        {
+          "icons": {
+            "sunset": {
+              "ios": "./assets/icons/sunset.png",
+              "android": {
+                "foregroundImage": "./assets/icons/sunset-foreground.png",
+                "backgroundImage": "./assets/icons/sunset-background.png",
+                "monochromeImage": "./assets/icons/sunset-monochrome.png"
+              }
+            }
+          }
+        }
+      ]
+    ]
+  }
+}
+```
+
+With the `expo-alternate-app-icons` array config, the same fields go in the `android` object of
+each entry (`{ "name": "sunset", "ios": "...", "android": { "foregroundImage": "...", "backgroundImage": "..." } }`).
+Launchers on Android 7.1 and older show a flattened square and round icon, which the plugin
+renders from both layers.
+
 ## Generating the layers from one image
 
 `generate` builds the whole set from one square PNG, ideally 1024px, with the logo on a
