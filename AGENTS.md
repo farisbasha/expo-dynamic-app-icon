@@ -53,8 +53,13 @@ icon schedules), a CLI (`doctor`, `generate`) and a Jest mock.
 - `setAppIcon` **rejects** with an `IconError` (it no longer resolves `false`). Catch it and branch
   on `error.code`. `useAppIcon().setIcon` never rejects: it resolves `true`/`false` and fills `error`.
 - Hide or disable icon UI when `isSupported()` is `false` (Expo Go, Mac Catalyst, missing setup).
-- `getAvailableIcons()` and `isSupported()` are synchronous. `getAppIcon()` and `getIconState()`
-  are async.
+- `getAvailableIcons()`, `isSupported()` and `getAppIconSync()` are synchronous. `getAppIcon()` and
+  `getIconState()` are async.
+- Code written for `expo-alternate-app-icons` works unchanged (4.1+): `setAlternateAppIcon`,
+  `getAppIconName`, `resetAppIcon` and `supportsAlternateIcons` are exported with the same return
+  values, and the plugin accepts that package's array config. When migrating, change the package
+  name in `app.json` and the imports; do not rewrite the calls. Those functions switch Android at
+  once (`apply: "now"`); `setAppIcon` defaults to `"background"`.
 - Do not rely on `addIconChangeListener` alone: changes applied while JS was not running (Android
   background or next launch) are not emitted. Read `getIconState()` on mount and on `AppState`
   `"active"`, or use `useAppIcon()`, which does both.

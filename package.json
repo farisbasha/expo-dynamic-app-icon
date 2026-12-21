@@ -1,7 +1,7 @@
 {
   "name": "@howincodes/expo-dynamic-app-icon",
-  "version": "4.0.4",
-  "description": "Change your app icon at runtime in Expo apps on iOS and Android. iOS 26 Liquid Glass, dark and tinted icons, Android adaptive and themed icons. Config plugin, hook, picker and CLI.",
+  "version": "4.1.0",
+  "description": "Change your app icon at runtime in Expo and React Native apps, iOS and Android. Drop-in for expo-alternate-app-icons (same config and API). iOS 26 Liquid Glass, dark and tinted icons, Android adaptive and themed icons. Expo SDK 52+.",
   "main": "build/index.js",
   "bin": {
     "expo-dynamic-app-icon": "cli/bin.js"
@@ -76,7 +76,23 @@
     "dark-mode-icon",
     "tinted-icon",
     "ios",
-    "android"
+    "android",
+    "setAlternateAppIcon",
+    "getAppIconName",
+    "supportsAlternateIcons",
+    "expo-alternate-app-icons-alternative",
+    "@mozzius/expo-dynamic-app-icon",
+    "react-native-dynamic-app-icon",
+    "expo-app-icon",
+    "app-icon-switcher",
+    "icon-switcher",
+    "app-icon-changer",
+    "alternate-icon",
+    "seasonal-app-icon",
+    "holiday-app-icon",
+    "expo-sdk-52",
+    "expo-sdk-58",
+    "expo-module"
   ],
   "repository": {
     "type": "git",

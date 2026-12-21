@@ -65,11 +65,16 @@ check_after() {
 SCENARIO=update
 echo "===== scenario: $SCENARIO"
 pick_icon_with_old_package
-adb logcat -c
+echo "--- before the update"
+adb shell dumpsys package "$PKG" | tr -d '\r' | grep -E "stopped=|User 0:" | head -3 || true
+adb shell pidof "$PKG" || echo "(no process)"
 adb install -r "$NEW" >/dev/null
 sleep 10
-echo "--- log of the update"
-adb logcat -d | grep -iE "ExpoDynamicAppIcon|MY_PACKAGE_REPLACED|$PKG" | grep -viE "ICONSMOKE" | tail -40 || true
+echo "--- after the update"
+adb shell dumpsys package "$PKG" | tr -d '\r' | grep -E "stopped=|User 0:" | head -3 || true
+adb shell pidof "$PKG" || echo "(no process)"
+adb shell dumpsys activity broadcasts history | tr -d '\r' | grep -B3 -A8 "MY_PACKAGE_REPLACED" | grep -iE "MY_PACKAGE|$PKG|Receiver|dispatch|Delivered|BroadcastRecord" | head -20 || true
+adb logcat -d -b all | grep -iE "ExpoDynamicAppIcon|PackageReplaced|MY_PACKAGE_REPLACED" | tail -30 || true
 state "after the update, before opening the app"
 check_after
 

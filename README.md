@@ -7,21 +7,31 @@
 
 <p align="center"><strong>Let users pick your app's icon at runtime. One config plugin, iOS and Android.</strong></p>
 
-<p align="center">Change your Expo app's icon at runtime on iOS and Android: iOS 26 Liquid Glass, dark and tinted icons, Android adaptive and themed icons. Expo SDK 53+, in a development build (not Expo Go).</p>
+<p align="center">Change your Expo app's icon at runtime on iOS and Android: iOS 26 Liquid Glass, dark and tinted icons, Android adaptive and themed icons. Expo SDK 52 to 58, in a development build (not Expo Go). Drop-in compatible with <code>expo-alternate-app-icons</code>.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@howincodes/expo-dynamic-app-icon"><img alt="npm" src="https://img.shields.io/npm/v/@howincodes/expo-dynamic-app-icon?color=9A5700"></a>
   <a href="https://www.npmjs.com/package/@howincodes/expo-dynamic-app-icon"><img alt="npm downloads per week" src="https://img.shields.io/npm/dw/@howincodes/expo-dynamic-app-icon?color=9A5700"></a>
   <a href="https://github.com/farisbasha/expo-dynamic-app-icon/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/farisbasha/expo-dynamic-app-icon/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="#faq"><img alt="Expo SDK 53+" src="https://img.shields.io/badge/Expo%20SDK-53%2B-141B2D?logo=expo"></a>
+  <a href="https://github.com/farisbasha/expo-dynamic-app-icon/actions/workflows/sdk-matrix.yml"><img alt="Expo SDK 52 to 58, tested in CI" src="https://img.shields.io/badge/Expo%20SDK-52%E2%80%9358%20tested-141B2D?logo=expo"></a>
   <a href="#platform-behaviour"><img alt="platforms: iOS, Android, web" src="https://img.shields.io/badge/platforms-iOS%20%7C%20Android%20%7C%20web-141B2D"></a>
   <a href="#api"><img alt="TypeScript types included" src="https://img.shields.io/badge/types-included-141B2D?logo=typescript"></a>
   <a href="./LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-141B2D"></a>
 </p>
 
-## Why
+## Why this package
 
-Alternate app icons need native setup on both platforms: asset catalogs and build settings on iOS, `activity-alias` entries and launcher resources on Android. This package generates all of it from a few lines in `app.json` during `npx expo prebuild`, and gives you two functions to read and switch the icon.
+Alternate app icons need native setup on both platforms: asset catalogs and build settings on iOS, `activity-alias` entries and launcher resources on Android. This package generates all of it from a few lines in `app.json` during `npx expo prebuild`, and gives you a small API to read and switch the icon. What sets it apart:
+
+- **Drop-in for `expo-alternate-app-icons`.** The same function names (`setAlternateAppIcon`, `getAppIconName`, `resetAppIcon`, `supportsAlternateIcons`) and the same plugin config array. Switching is a change of package name, and users keep the icon they picked: CI installs an update over an app built with `expo-alternate-app-icons` 8.0.0 on an Android emulator and checks it. See [migrating](#migrating-from-expo-alternate-app-icons).
+- **Takes `@mozzius/expo-dynamic-app-icon` config as it is** (an object of icons, `prerendered` is ignored), with the same alias names. See [migrating](#migrating-from-mozziusexpo-dynamic-app-icon).
+- **Tested on Expo SDK 52, 53, 55 and 58.** Every change builds fresh apps from the official templates for Android and the iOS simulator ([workflow](./.github/workflows/sdk-matrix.yml)).
+- **Android timing you choose.** `apply: "now"` switches at once; the default waits until the user leaves the app, so launchers that close the task or move the icon never do it in front of the user; `"nextLaunch"` waits for the next cold start. A queued change survives the process being killed.
+- **Safe Android updates.** `MainActivity` is never disabled, so deep links and notification taps keep working. A launcher state left by older versions (a disabled `MainActivity`, two launcher entries) is repaired when the update installs.
+- **Images handled for you.** Any square-ish PNG is resized to 1024×1024, and transparent iOS icons are flattened onto white (iOS app icons must be opaque). `npx expo-dynamic-app-icon generate` makes every variant from one picture.
+- **iOS 26 Liquid Glass** (`.icon` from Icon Composer), iOS 18 dark and tinted variants, Android adaptive and themed icons.
+- **Tools, not lock-in.** State and change events, typed error codes, a synchronous getter that reads UIKit on the main thread only, a headless picker hook, a Jest mock and a `doctor` CLI. Build your own UI, or use the ready-made picker.
+- **Maintained.** Regular releases ([changelog](./CHANGELOG.md)), and CI on every pull request: unit tests for the plugin, API, UI and CLI, Kotlin tests, Android and iOS builds, the SDK matrix and the migration test.
 
 ## Features
 
@@ -136,7 +146,10 @@ The package contains native code. In Expo Go every call is a no-op (with one war
 
 ## Configuration
 
-The plugin options are `{ icons, ios?, android?, typesFile?, previews? }`. A plain object of icons (the 3.x form) still works.
+The plugin options are `{ icons, ios?, android?, typesFile?, previews? }`. Two other forms work too, so you can switch packages without rewriting the config:
+
+- a plain object of icons: the 3.x and `@mozzius/expo-dynamic-app-icon` form (`prerendered` is ignored);
+- an array of `{ name, ios, android }` or of image paths: the `expo-alternate-app-icons` form. Names are converted to PascalCase the same way it does (`"icon-a"` becomes `"IconA"`), so Android alias names stay the same.
 
 | Option | Default | Notes |
 | --- | --- | --- |
@@ -199,6 +212,33 @@ getAppIcon(): Promise<IconName | "DEFAULT">
 ```
 
 The icon the launcher shows right now. On Android this stays the old icon until a pending change is applied.
+
+### `getAppIconSync()`
+
+```ts
+getAppIconSync(): IconName | "DEFAULT"
+```
+
+`getAppIcon()` without the promise, for code that needs the value during render or at startup. On iOS it returns a value read on the main thread at startup and after every change, so it never calls UIKit from the JavaScript thread. In apps built with a native module older than 4.1.0 it warns once and returns `"DEFAULT"`; rebuild the app.
+
+### `resetAppIcon(options?)`
+
+```ts
+resetAppIcon(options?: { apply?: "background" | "nextLaunch" | "now" }): Promise<void>
+```
+
+Back to the primary icon. Applied at once on Android (`apply: "now"`), like `setAlternateAppIcon(null)`; `setAppIcon(null)` uses the `"background"` default instead.
+
+### Drop-in names for `expo-alternate-app-icons`
+
+```ts
+supportsAlternateIcons: boolean
+setAlternateAppIcon(name: IconName | "Default" | null, options?): Promise<IconName | null>
+getAppIconName(): IconName | null
+resetAppIcon(): Promise<void>
+```
+
+The same names and return values as [`expo-alternate-app-icons`](https://github.com/pchalupa/expo-alternate-app-icons), so code written for it runs unchanged: `null` stands for the primary icon, `getAppIconName()` is synchronous, and Android switches at once. Pass `{ apply: "background" }` as the second argument of `setAlternateAppIcon` to wait until the user leaves the app instead. Errors reject with an [`IconError`](#errors). `supportsAlternateIcons` is `isSupported()` read once when the module loads.
 
 ### `getIconState()`
 
@@ -439,30 +479,52 @@ Android keeps the enabled state of each alias by name. If you remove or rename a
 
 ## Comparison
 
-How the Expo packages for alternate icons differ today (December 2026, from each project's source and issue tracker):
+`expo-alternate-app-icons` is the most used package for this, and a good one. Compared with its latest release, 11.0.0 (29 October 2026), from its source, README and issue tracker as of 21 December 2026:
 
-| | This package | expo-alternate-app-icons | @mozzius/expo-dynamic-app-icon |
-| --- | --- | --- | --- |
-| iOS 18 dark / tinted variants | Yes | Yes | No |
-| Android adaptive icons | Yes | Yes | No |
-| iOS 26 Liquid Glass (`.icon`) alternates | Yes | No | No |
-| Android monochrome (themed) layer | Yes | Yes | No |
-| Deep-link intent filters copied to aliases | Yes | Yes | No |
-| App label kept on aliases | Yes | No | No |
-| Explicit-activity notification taps | Yes | Yes | No |
-| `MainActivity` stays enabled | Yes | Yes | No |
-| Pending change survives process death | Yes | No | No |
-| State API, events, typed errors | Yes | No | No |
-| Private iOS API | Only with `ios.allowSilent` | No | No |
-| Tests and CI | Yes | No | No |
+| | This package (4.1) | expo-alternate-app-icons 11.0.0 |
+| --- | --- | --- |
+| Expo SDK | 52 and newer; CI builds 52, 53, 55 and 58 | 53 and newer (`peerDependencies`; the README still says 51+) |
+| Its config and function names | Yes (drop-in) | Yes |
+| iOS 18 dark and tinted variants | Yes | Yes (all three images required) |
+| iOS 26 Liquid Glass (`.icon`) alternates | Yes | No ([#187](https://github.com/pchalupa/expo-alternate-app-icons/issues/187), [#277](https://github.com/pchalupa/expo-alternate-app-icons/issues/277)) |
+| Transparent iOS icons flattened at prebuild | Yes | No (the README asks for PNGs without transparency) |
+| Android adaptive icons with a monochrome (themed) layer | Yes | Yes |
+| Per-icon Android launcher label | Yes | No ([#192](https://github.com/pchalupa/expo-alternate-app-icons/issues/192)) |
+| `MainActivity` stays enabled (deep links, notification taps) | Yes | Yes, since 9.0.0 |
+| Repairs apps where an older version disabled `MainActivity` | Yes, tested on an emulator | No ([#278](https://github.com/pchalupa/expo-alternate-app-icons/issues/278)) |
+| Android timing | At once, when the user leaves the app, or at next launch; a queued change survives process death | At once |
+| Synchronous current-icon getter | Yes, UIKit read on the main thread only | Yes, read off the main thread ([#288](https://github.com/pchalupa/expo-alternate-app-icons/issues/288)) |
+| State, change events, typed error codes | Yes | No |
+| Typed icon names | Written into your project | Written inside `node_modules` |
+| Hook, headless picker, ready-made picker, schedules | Yes | No |
+| Web (favicon), Jest mock, `doctor` / `generate` CLI | Yes | No |
+| Private alert-free iOS API | Opt-in only (`ios.allowSilent`) | No |
+| Tests in CI | Unit (plugin, API, UI, CLI), Kotlin, Android and iOS builds, SDK matrix, migration | Lint |
+
+`@mozzius/expo-dynamic-app-icon` (1.8.1, January 2026) supports Expo SDK 52 to 54, has no dark or tinted variants or Android adaptive icons, and disables `MainActivity` while an alternate icon is active. Its config works here as it is; see [migrating](#migrating-from-mozziusexpo-dynamic-app-icon).
 
 ## Migrating
 
-Coming from another package? Step-by-step guides with config and API mapping:
+### Migrating from expo-alternate-app-icons
+
+Change the package name; keep the config and the code:
+
+```sh
+npm uninstall expo-alternate-app-icons
+npx expo install @howincodes/expo-dynamic-app-icon
+git grep -l --untracked expo-alternate-app-icons -- ':!*lock*' | xargs sed -i '' 's#expo-alternate-app-icons#@howincodes/expo-dynamic-app-icon#g'
+npx expo prebuild --clean
+```
+
+(`sed -i ''` is the macOS form; on Linux use `sed -i`.) The plugin takes the same icon array, the imports `setAlternateAppIcon`, `getAppIconName`, `resetAppIcon` and `supportsAlternateIcons` behave the same, and Android alias names stay the same, so users keep the icon they picked. Users of 8.0.0 or older, where `MainActivity` was disabled, get a working launcher and deep links back with the update. Details, differences and the iOS asset-name note: [the full guide](./docs/migrate/from-expo-alternate-app-icons.md).
+
+### Migrating from @mozzius/expo-dynamic-app-icon
+
+Change the plugin string from `"@mozzius/expo-dynamic-app-icon"` (or `"expo-dynamic-app-icon"`) to `"@howincodes/expo-dynamic-app-icon"`; the icon object works as it is. In code, `await setAppIcon(name)` inside `try`/`catch` replaces the `=== false` check, and `getAppIconSync()` replaces the synchronous `getAppIcon()`. Expo SDK 52 is supported. [Full guide](./docs/migrate/from-mozzius-expo-dynamic-app-icon.md).
+
+### Other guides
 
 - [From 3.x of this package](./docs/migrate/from-3x.md)
-- [From expo-alternate-app-icons](./docs/migrate/from-expo-alternate-app-icons.md)
-- [From @mozzius/expo-dynamic-app-icon](./docs/migrate/from-mozzius-expo-dynamic-app-icon.md)
 - [From expo-dynamic-app-icon (outsung)](./docs/migrate/from-outsung-expo-dynamic-app-icon.md)
 - [From react-native-change-icon](./docs/migrate/from-react-native-change-icon.md)
 
@@ -472,7 +534,7 @@ Coming from another package? Step-by-step guides with config and API mapping:
 
 **Can I add icons with an over-the-air update?** No. OTA updates only change JavaScript and assets, not native resources.
 
-**Which Expo versions are supported?** The package requires Expo SDK 53 or newer. The example app in this repository uses SDK 55. `.icon` alternates need Xcode 26.4 or newer.
+**Which Expo versions are supported?** Expo SDK 52 or newer. CI builds fresh apps on SDK 52, 53, 55 and 58 for Android and on 52 and 58 for the iOS simulator on every change, and weekly to catch new SDK releases. The example app in this repository uses SDK 55. `.icon` alternates need Xcode 26.4 or newer.
 
 **Why does prebuild stop with an icon name error?** Icon names become part of Android component and resource names and iOS asset names. Rename the icon to letters, digits and underscores, starting with a letter.
 
@@ -501,6 +563,6 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md). Bug reports and pull requests are welc
 
 ## License
 
-MIT. Maintained by [Faris Basha T M](https://github.com/farisbasha) and [HowinCloud](https://howincloud.com/).
+MIT. An independent project, maintained by [Faris Basha T M](https://github.com/farisbasha) and [HowinCloud](https://howincloud.com/).
 
 Originally based on expo-dynamic-app-icon by Junseo Oh (outsung), MIT licensed.
