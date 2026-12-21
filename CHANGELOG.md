@@ -4,6 +4,10 @@ All notable changes to `@howincodes/expo-dynamic-app-icon` are listed here.
 
 ## Unreleased
 
+### CI
+
+- The Expo SDKs workflow builds every SDK from 52 to 58 on Android (54, 56 and 57 added). The README has an [Expo SDK support](./README.md#expo-sdk-support) table, and a unit test fails if it and the workflow matrix disagree.
+
 ### Docs
 
 - [Troubleshooting](./docs/troubleshooting.md): the common problems by symptom (icon not changing on Android, app closing on a switch, deep links, two launcher icons after an update, cut-off or white-background icons, error codes), linked from the FAQ, `llms.txt` and `AGENTS.md`.

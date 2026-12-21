@@ -6,7 +6,7 @@ If you use a fork of it (`@mozzius/expo-dynamic-app-icon`, `@bsky.app/expo-dynam
 
 ## Why switch
 
-- The original package has not been updated since 2023 (last release July 2023, last commit March 2024). This one is maintained and supports Expo SDK 52 and newer (tested in CI on 52, 53, 55 and 58).
+- The original package has not been updated since 2023 (last release July 2023, last commit March 2024). This one is maintained and supports Expo SDK 52 and newer (CI builds every SDK from 52 to 58).
 - On Android, the original disables the real `MainActivity` the first time an alternate icon is picked, which can break deep links and notification taps. In 4.0 `MainActivity` is never disabled.
 - iOS 18 dark and tinted variants, Android adaptive icons, and a separate icon image per platform.
 - Typed errors: `setAppIcon` rejects with an `IconError` instead of returning `false`.
