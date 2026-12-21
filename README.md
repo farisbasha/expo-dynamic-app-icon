@@ -546,6 +546,8 @@ Change the plugin string from `"@mozzius/expo-dynamic-app-icon"` (or `"expo-dyna
 
 ## FAQ
 
+Something not working? [Troubleshooting](./docs/troubleshooting.md) answers the common problems: the icon not changing on Android, the app closing on a switch, deep links, two launcher icons after an update, cut-off or white-background icons, and each error code.
+
 **Do I need `expo prebuild`?** Yes. The icons are native assets, so they are generated at prebuild and need a new native build. Changing the icon list needs another prebuild.
 
 **Can I add icons with an over-the-air update?** No. OTA updates only change JavaScript and assets, not native resources.

@@ -70,6 +70,7 @@ Icons are native resources: adding one needs prebuild and a new build (no OTA). 
 - [Picker and hook](https://github.com/farisbasha/expo-dynamic-app-icon/blob/main/docs/picker.md)
 - [Icon schedules](https://github.com/farisbasha/expo-dynamic-app-icon/blob/main/docs/schedules.md)
 - [CLI](https://github.com/farisbasha/expo-dynamic-app-icon/blob/main/docs/cli.md)
+- [Troubleshooting](https://github.com/farisbasha/expo-dynamic-app-icon/blob/main/docs/troubleshooting.md): icon not changing on Android, app closing on a switch, deep links, duplicate launcher icons, image problems, error codes
 - [Claude Code skill](https://github.com/farisbasha/expo-dynamic-app-icon/blob/main/skills/expo-dynamic-app-icon/SKILL.md)
 
 ## Optional

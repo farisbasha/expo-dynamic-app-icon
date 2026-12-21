@@ -94,4 +94,4 @@ closed. Details: `docs/schedules.md`.
 - The React layer is built from an API object (`src/createExtras.ts`), bound to the native module
   in `src/extras.ts` and to the Jest mock in `src/mockExtras.ts`. Never read the API at module top
   level: the entry and the extras import each other.
-- Docs: `README.md`, `docs/cli.md`, `docs/picker.md`, `docs/schedules.md`.
+- Docs: `README.md`, `docs/cli.md`, `docs/picker.md`, `docs/schedules.md`, `docs/troubleshooting.md` (symptoms and fixes).
