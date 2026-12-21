@@ -109,21 +109,23 @@ jobs:
 
   ios:
     needs: pack
-    # Intel macOS 26, as in ios.yml.
-    runs-on: macos-26-intel
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { sdk: 52, form: array }
-          - { sdk: 58, form: object }
+          # SDK 52 (React Native 0.76) needs Xcode 16: its bundled fmt
+          # library does not compile with Xcode 26's clang.
+          - { sdk: 52, form: array, runner: macos-15, xcode: "Xcode_16" }
+          # Intel macOS 26, as in ios.yml.
+          - { sdk: 58, form: object, runner: macos-26-intel, xcode: "Xcode_" }
     name: ios (SDK ${{ matrix.sdk }}, ${{ matrix.form }} config)
     steps:
       - uses: actions/checkout@v7
-      - name: Select the newest Xcode
+      - name: Select Xcode
         run: |
-          XCODE=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|_rc|release_candidate' | sort -V | tail -1)
+          XCODE=$(ls -d /Applications/${{ matrix.xcode }}*.app | grep -viE 'beta|_rc|release_candidate' | sort -V | tail -1)
           sudo xcode-select -s "$XCODE/Contents/Developer"
           xcodebuild -version
       - uses: actions/setup-node@v7
