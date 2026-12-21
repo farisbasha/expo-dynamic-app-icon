@@ -92,4 +92,12 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: bash scripts/migration-test/device.sh "$RUNNER_TEMP/old.apk" "$RUNNER_TEMP/new.apk"
+          script: DUMP_DIR="$RUNNER_TEMP/dumps" bash scripts/migration-test/device.sh "$RUNNER_TEMP/old.apk" "$RUNNER_TEMP/new.apk"
+
+      - name: Upload device dumps
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: migration-device-dumps
+          path: ${{ runner.temp }}/dumps
+          if-no-files-found: ignore

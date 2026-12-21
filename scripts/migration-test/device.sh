@@ -15,6 +15,19 @@ OLD=$1
 NEW=$2
 PKG=dev.example.iconsmoke
 FAIL=0
+# Full dumps for the workflow artifact (DUMP_DIR is set by the workflow).
+DUMP_DIR=${DUMP_DIR:-/tmp/migration-dumps}
+mkdir -p "$DUMP_DIR"
+dump_all() {
+  local tag
+  tag=$(echo "$1" | tr -c 'A-Za-z0-9_-' '_')
+  adb shell dumpsys activity broadcasts > "$DUMP_DIR/$tag.broadcasts.txt" 2>&1
+  adb shell dumpsys package "$PKG" > "$DUMP_DIR/$tag.package.txt" 2>&1
+  adb logcat -d -b all > "$DUMP_DIR/$tag.logcat.txt" 2>&1
+}
+pkg_flags() {
+  echo "$1: $(adb shell dumpsys package "$PKG" | tr -d '\r' | grep -oE 'stopped=[a-z]+ notLaunched=[a-z]+' | head -1), pid: $(adb shell pidof "$PKG" | tr -d '\r' || true)"
+}
 
 launchers() {
   adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER \
@@ -41,6 +54,8 @@ pick_icon_with_old_package() {
   state "after picking IconA with expo-alternate-app-icons 8.0.0"
   adb logcat -d -s ReactNativeJS | grep ICONSMOKE || true
   main_disabled || echo "::warning::8.0.0 did not leave MainActivity disabled"
+  echo "disabled/enabled components:"
+  adb shell dumpsys package "$PKG" | tr -d '\r' | sed -n '/disabledComponents:/,/^ *[a-zA-Z]*Permissions\|^ *gids/p' | head -12
   adb shell input keyevent KEYCODE_HOME
   sleep 2
 }
@@ -83,13 +98,18 @@ for RUN in 1 2 3; do
   SCENARIO="update #$RUN"
   echo "===== scenario: $SCENARIO"
   pick_icon_with_old_package
-  adb logcat -c
-  adb logcat -b events -c
+  adb logcat -b all -c
+  pkg_flags "before the update"
   echo "--- installing the update (uptime $(uptime_s)s)"
   adb install -r "$NEW" >/dev/null
   T0=$(date +%s)
   echo "--- install finished (uptime $(uptime_s)s)"
-  adb shell dumpsys package "$PKG" | tr -d '\r' | grep -E "stopped=" | head -1 || true
+  pkg_flags "right after the update"
+  if [ "$RUN" = "1" ]; then
+    echo "receiver as installed (resolver entry):"
+    adb shell dumpsys package "$PKG" | tr -d '\r' | grep -A3 "MY_PACKAGE_REPLACED" | head -8
+    adb shell dumpsys package "$PKG" | tr -d '\r' | grep -B1 -A2 "PackageReplacedReceiver" | head -12
+  fi
   REPAIRED=""
   REPORTED=""
   while [ $(( $(date +%s) - T0 )) -lt "$WAIT_S" ]; do
@@ -97,6 +117,7 @@ for RUN in 1 2 3; do
     if [ -z "$REPORTED" ] && [ $(( $(date +%s) - T0 )) -ge 10 ]; then
       echo "--- not repaired 10 s after the install"
       broadcast_report
+      dump_all "update$RUN-at10s"
       REPORTED=1
     fi
     sleep 1
@@ -107,6 +128,7 @@ for RUN in 1 2 3; do
     echo "--- not repaired ${WAIT_S}s after the install"
   fi
   broadcast_report
+  dump_all "update$RUN-end"
   state "after the update, before opening the app"
   check_after
 done
@@ -115,8 +137,13 @@ SCENARIO=force-stopped
 echo "===== scenario: $SCENARIO"
 pick_icon_with_old_package
 adb shell am force-stop "$PKG"
+adb logcat -b all -c
+pkg_flags "before the update"
 adb install -r "$NEW" >/dev/null
 sleep 4
+pkg_flags "after the update"
+broadcast_report
+dump_all "forcestopped-after-install"
 state "after the update (no broadcast: the app was force-stopped)"
 # The user taps the icon they had: the IconA launcher entry.
 adb logcat -c
