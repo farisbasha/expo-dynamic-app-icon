@@ -27,7 +27,7 @@ Alternate app icons need native setup on both platforms: asset catalogs and buil
 - **Takes `@mozzius/expo-dynamic-app-icon` config as it is** (an object of icons, `prerendered` is ignored), with the same alias names. See [migrating](#migrating-from-mozziusexpo-dynamic-app-icon).
 - **Tested on Expo SDK 52, 53, 55 and 58.** Every change builds fresh apps from the official templates for Android and the iOS simulator ([workflow](./.github/workflows/sdk-matrix.yml)).
 - **Android timing you choose.** `apply: "now"` switches at once; the default waits until the user leaves the app, so launchers that close the task or move the icon never do it in front of the user; `"nextLaunch"` waits for the next cold start. A queued change survives the process being killed.
-- **Safe Android updates.** `MainActivity` is never disabled, so deep links and notification taps keep working. A launcher state left by older versions (a disabled `MainActivity`, two launcher entries) is repaired when the update installs.
+- **Safe Android updates.** `MainActivity` is never disabled, so deep links and notification taps keep working. A launcher state left by older versions (a disabled `MainActivity`, two launcher entries) is repaired after the update installs, without the user opening the app, or at the first launch if that comes first.
 - **Images handled for you.** Any square-ish PNG is resized to 1024×1024, and transparent iOS icons are flattened onto white (iOS app icons must be opaque). `npx expo-dynamic-app-icon generate` makes every variant from one picture.
 - **iOS 26 Liquid Glass** (`.icon` from Icon Composer), iOS 18 dark and tinted variants, Android adaptive and themed icons.
 - **Tools, not lock-in.** State and change events, typed error codes, a synchronous getter that reads UIKit on the main thread only, a headless picker hook, a Jest mock and a `doctor` CLI. Build your own UI, or use the ready-made picker.
@@ -443,7 +443,7 @@ The launcher entry is an `activity-alias` per icon (`<package>.MainActivityDefau
 - The 1.5 s wait starts when no screen of the app is visible. Opening the camera, a browser sign-in or another app counts as leaving; if a switch then would disturb your flow, use `apply: "nextLaunch"` around it.
 - A rotation or other configuration change never applies a pending change.
 
-**Upgrading from 3.x.** When the update installs, `MainActivity` is re-enabled if 3.x disabled it and any duplicate launcher entry is removed, without the user opening the app (a `MY_PACKAGE_REPLACED` receiver in the library manifest). Android does not send that broadcast to an app that was force-stopped; there the same repair runs on the first launch, and the duplicate is removed the next time the user leaves the app. Users keep the icon they picked.
+**Upgrading from 3.x.** After the update installs, `MainActivity` is re-enabled if 3.x disabled it and any duplicate launcher entry is removed, without the user opening the app (a `MY_PACKAGE_REPLACED` receiver in the library manifest). Android queues that broadcast: it usually arrives within a second, but on a busy device (for example just after boot) it can take several seconds (up to 13 s in our emulator runs). If the user opens the app first, the same repair runs at that launch. Android does not send the broadcast to an app that was force-stopped; there the same repair runs on the first launch, and the duplicate is removed the next time the user leaves the app. Users keep the icon they picked.
 
 ### Android: following the system theme
 
@@ -516,7 +516,7 @@ git grep -l --untracked expo-alternate-app-icons -- ':!*lock*' | xargs sed -i ''
 npx expo prebuild --clean
 ```
 
-(`sed -i ''` is the macOS form; on Linux use `sed -i`.) The plugin takes the same icon array, the imports `setAlternateAppIcon`, `getAppIconName`, `resetAppIcon` and `supportsAlternateIcons` behave the same, and Android alias names stay the same, so users keep the icon they picked. Users of 8.0.0 or older, where `MainActivity` was disabled, get a working launcher and deep links back with the update. Details, differences and the iOS asset-name note: [the full guide](./docs/migrate/from-expo-alternate-app-icons.md).
+(`sed -i ''` is the macOS form; on Linux use `sed -i`.) The plugin takes the same icon array, the imports `setAlternateAppIcon`, `getAppIconName`, `resetAppIcon` and `supportsAlternateIcons` behave the same, and Android alias names stay the same, so users keep the icon they picked. Users of 8.0.0 or older, where `MainActivity` was disabled, get a working launcher and deep links back after the update, without opening the app. Details, differences and the iOS asset-name note: [the full guide](./docs/migrate/from-expo-alternate-app-icons.md).
 
 ### Migrating from @mozzius/expo-dynamic-app-icon
 

@@ -21,7 +21,7 @@ Additive release: nothing changes for existing code.
 ### Tests and CI
 
 - New workflow `Expo SDKs`: fresh apps from the official templates on Expo SDK 52, 53, 55 and 58 install the packed package, type-check a screen that calls every function, prebuild and build for Android; SDK 52 and 58 also build for the iOS simulator. It also runs weekly.
-- New workflow `Migration from expo-alternate-app-icons`: on an Android emulator, an app built with `expo-alternate-app-icons` 8.0.0 picks an icon (which disables `MainActivity`), then an update built with this package is installed, for a normal update and for a force-stopped app. Checks the user keeps the icon, has one launcher entry, and that deep links open the app.
+- New workflow `Migration from expo-alternate-app-icons`: on an Android emulator, an app built with `expo-alternate-app-icons` 8.0.0 picks an icon (which disables `MainActivity`), then an update built with this package is installed, for a normal update (three times; it waits up to 60 s for Android to deliver `MY_PACKAGE_REPLACED`, which took up to 13 s right after boot) and for a force-stopped app (repaired at the first launch). Checks the user keeps the icon, has one launcher entry, and that deep links open the app.
 - Unit tests for the compatible API, the array config and the PascalCase conversion.
 
 ### Docs

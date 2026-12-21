@@ -5,8 +5,11 @@
 # check that the user keeps IconA, has one launcher entry, and that deep links
 # open the app. Usage: device.sh <old.apk> <new.apk>
 #
-# Scenario 1, "update": a normal update. Android sends MY_PACKAGE_REPLACED and
-#   the library repairs the launcher before the user opens the app.
+# Scenario 1, "update" (run UPDATE_RUNS times): a normal update. Android sends
+#   MY_PACKAGE_REPLACED and the library repairs the launcher before the user
+#   opens the app. The broadcast is queued by Android: usually delivered within
+#   a second, but on a busy system (right after boot, other apps' broadcasts
+#   ahead of it) it waited up to 13 s here, so the check waits up to WAIT_S.
 # Scenario 2, "force-stopped": the app was force-stopped before the update, so
 #   Android sends no broadcast. The user opens it from the launcher; the repair
 #   runs at that launch and the duplicate entry goes once the user leaves.
@@ -55,7 +58,7 @@ pick_icon_with_old_package() {
   adb logcat -d -s ReactNativeJS | grep ICONSMOKE || true
   main_disabled || echo "::warning::8.0.0 did not leave MainActivity disabled"
   echo "disabled/enabled components:"
-  adb shell dumpsys package "$PKG" | tr -d '\r' | sed -n '/disabledComponents:/,/^ *[a-zA-Z]*Permissions\|^ *gids/p' | head -12
+  adb shell dumpsys package "$PKG" | tr -d '\r' | grep -A2 -E "^ *(disabled|enabled)Components:" | head -8
   adb shell input keyevent KEYCODE_HOME
   sleep 2
 }
@@ -88,13 +91,10 @@ broadcast_report() {
   adb logcat -d | tr -d '\r' | grep -E "ExpoDynamicAppIcon|Start proc.*$PKG" | tail -10 || true
 }
 
-# A normal update, run several times: Android queues MY_PACKAGE_REPLACED when
-# the install finishes and the receiver repairs the launcher without the user
-# opening the app. How long the broadcast waits in the queue depends on what
-# else the system is doing (right after boot it is busy), so the check waits
-# for the repair (up to WAIT_S) and prints the delay and the queue state.
-WAIT_S=120
-for RUN in $(seq 1 "${UPDATE_RUNS:-6}"); do
+# A normal update: the repair must happen without the user opening the app,
+# within WAIT_S of the install. The delay and the queue state are printed.
+WAIT_S=60
+for RUN in $(seq 1 "${UPDATE_RUNS:-3}"); do
   SCENARIO="update #$RUN"
   echo "===== scenario: $SCENARIO"
   pick_icon_with_old_package
@@ -125,7 +125,7 @@ for RUN in $(seq 1 "${UPDATE_RUNS:-6}"); do
   if [ -n "$REPAIRED" ]; then
     echo "repaired ${REPAIRED}s after the install finished, without opening the app"
   else
-    echo "--- not repaired ${WAIT_S}s after the install"
+    fail "not repaired ${WAIT_S}s after the install (no MY_PACKAGE_REPLACED delivery)"
   fi
   broadcast_report
   dump_all "update$RUN-end"
@@ -144,7 +144,7 @@ sleep 4
 pkg_flags "after the update"
 broadcast_report
 dump_all "forcestopped-after-install"
-state "after the update (no broadcast: the app was force-stopped)"
+state "after the update (the app was force-stopped, so Android sent no MY_PACKAGE_REPLACED)"
 # The user taps the icon they had: the IconA launcher entry.
 adb logcat -c
 adb shell am start -W -n "$PKG/.MainActivityIconA" -a android.intent.action.MAIN -c android.intent.category.LAUNCHER | tr -d '\r' | grep -E "Status|Error" || true
