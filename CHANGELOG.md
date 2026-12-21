@@ -2,7 +2,9 @@
 
 All notable changes to `@howincodes/expo-dynamic-app-icon` are listed here.
 
-## Unreleased
+## 4.1.1 (2026-12-21)
+
+Docs and CI only: no code changes.
 
 ### CI
 
