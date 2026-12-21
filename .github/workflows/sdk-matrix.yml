@@ -22,7 +22,8 @@ on:
       - "expo-module.config.json"
       - ".github/workflows/sdk-matrix.yml"
   schedule:
-    # Weekly, to catch a new SDK release breaking the package.
+    # Weekly, to catch a patch release of a listed SDK breaking the package
+    # (each template pins its SDK with ~). A new SDK needs a new matrix row.
     - cron: "17 4 * * 1"
   workflow_dispatch:
 

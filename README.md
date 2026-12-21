@@ -150,7 +150,7 @@ The package contains native code. In Expo Go every call is a no-op (with one war
 | 52 | 0.76 | Yes | Yes (Xcode 16) |
 <!-- sdk-table:end -->
 
-For every row, the [Expo SDKs workflow](./.github/workflows/sdk-matrix.yml) creates a fresh app from the official `blank-typescript` template, installs the packed package, adds alternate icons, type-checks a screen that calls every function, runs prebuild, checks the generated launcher entries and compiles a debug build. It runs on every change to the native code, plugin or `package.json`, on every push to `main`, and weekly, so a new Expo release that breaks the package shows up within a week. The iOS rows also check the alternate icons in the built app's `Info.plist`. The [Android update test](./.github/workflows/migration.yml) runs on an emulator.
+For every row, the [Expo SDKs workflow](./.github/workflows/sdk-matrix.yml) creates a fresh app from the official `blank-typescript` template, installs the packed package, adds alternate icons, type-checks a screen that calls every function, runs prebuild, checks the generated launcher entries and compiles a debug build. It runs on every change to the native code, plugin or `package.json`, on every push to `main`, and weekly, so a patch release of a listed SDK that breaks the package shows up within a week. A new SDK gets a row (and a CI job) when it is released. The iOS rows also check the alternate icons in the built app's `Info.plist`. The [Android update test](./.github/workflows/migration.yml) runs on an emulator.
 
 ### Building with EAS Build
 
@@ -552,7 +552,7 @@ Something not working? [Troubleshooting](./docs/troubleshooting.md) answers the 
 
 **Can I add icons with an over-the-air update?** No. OTA updates only change JavaScript and assets, not native resources.
 
-**Which Expo versions are supported?** Expo SDK 52 or newer. CI builds a fresh app on every SDK from 52 to 58 for Android and on 52 and 58 for the iOS simulator, on every change and weekly to catch new SDK releases ([table](#expo-sdk-support)). The example app in this repository uses SDK 55. `.icon` alternates need Xcode 26.4 or newer.
+**Which Expo versions are supported?** Expo SDK 52 or newer. CI builds a fresh app on every SDK from 52 to 58 for Android and on 52 and 58 for the iOS simulator, on every change and weekly to catch patch releases that break it ([table](#expo-sdk-support)). The example app in this repository uses SDK 55. `.icon` alternates need Xcode 26.4 or newer.
 
 **Why does prebuild stop with an icon name error?** Icon names become part of Android component and resource names and iOS asset names. Rename the icon to letters, digits and underscores, starting with a letter.
 
