@@ -62,21 +62,54 @@ check_after() {
   echo "$LOG" | grep -q "name=IconA" || fail "getAppIconName() did not report IconA"
 }
 
-SCENARIO=update
-echo "===== scenario: $SCENARIO"
-pick_icon_with_old_package
-echo "--- before the update"
-adb shell dumpsys package "$PKG" | tr -d '\r' | grep -E "stopped=|User 0:" | head -3 || true
-adb shell pidof "$PKG" || echo "(no process)"
-adb install -r "$NEW" >/dev/null
-sleep 10
-echo "--- after the update"
-adb shell dumpsys package "$PKG" | tr -d '\r' | grep -E "stopped=|User 0:" | head -3 || true
-adb shell pidof "$PKG" || echo "(no process)"
-adb shell dumpsys activity broadcasts history | tr -d '\r' | grep -B3 -A8 "MY_PACKAGE_REPLACED" | grep -iE "MY_PACKAGE|$PKG|Receiver|dispatch|Delivered|BroadcastRecord" | head -20 || true
-adb logcat -d -b all | grep -iE "ExpoDynamicAppIcon|PackageReplaced|MY_PACKAGE_REPLACED" | tail -30 || true
-state "after the update, before opening the app"
-check_after
+uptime_s() { adb shell cat /proc/uptime | tr -d '\r' | cut -d' ' -f1; }
+# Prints how the MY_PACKAGE_REPLACED broadcast to the app is doing: queued,
+# dispatched or delivered, and the receiver's log.
+broadcast_report() {
+  echo "--- broadcast queue for $PKG (uptime $(uptime_s)s)"
+  adb shell dumpsys activity broadcasts | tr -d '\r' | grep -B2 -A6 "MY_PACKAGE_REPLACED.*$PKG\|$PKG.*MY_PACKAGE_REPLACED\|ProcessQueue.*$PKG" \
+    | grep -vE "^\s*$" | head -40 || true
+  adb logcat -d -b events | tr -d '\r' | grep -E "am_proc_start.*$PKG" | tail -3 || true
+  adb logcat -d | tr -d '\r' | grep -E "ExpoDynamicAppIcon|Start proc.*$PKG" | tail -10 || true
+}
+
+# A normal update, run several times: Android queues MY_PACKAGE_REPLACED when
+# the install finishes and the receiver repairs the launcher without the user
+# opening the app. How long the broadcast waits in the queue depends on what
+# else the system is doing (right after boot it is busy), so the check waits
+# for the repair (up to WAIT_S) and prints the delay and the queue state.
+WAIT_S=120
+for RUN in 1 2 3; do
+  SCENARIO="update #$RUN"
+  echo "===== scenario: $SCENARIO"
+  pick_icon_with_old_package
+  adb logcat -c
+  adb logcat -b events -c
+  echo "--- installing the update (uptime $(uptime_s)s)"
+  adb install -r "$NEW" >/dev/null
+  T0=$(date +%s)
+  echo "--- install finished (uptime $(uptime_s)s)"
+  adb shell dumpsys package "$PKG" | tr -d '\r' | grep -E "stopped=" | head -1 || true
+  REPAIRED=""
+  REPORTED=""
+  while [ $(( $(date +%s) - T0 )) -lt "$WAIT_S" ]; do
+    if ! main_disabled; then REPAIRED=$(( $(date +%s) - T0 )); break; fi
+    if [ -z "$REPORTED" ] && [ $(( $(date +%s) - T0 )) -ge 10 ]; then
+      echo "--- not repaired 10 s after the install"
+      broadcast_report
+      REPORTED=1
+    fi
+    sleep 1
+  done
+  if [ -n "$REPAIRED" ]; then
+    echo "repaired ${REPAIRED}s after the install finished, without opening the app"
+  else
+    echo "--- not repaired ${WAIT_S}s after the install"
+  fi
+  broadcast_report
+  state "after the update, before opening the app"
+  check_after
+done
 
 SCENARIO=force-stopped
 echo "===== scenario: $SCENARIO"
