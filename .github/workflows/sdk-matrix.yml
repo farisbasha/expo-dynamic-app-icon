@@ -123,8 +123,11 @@ jobs:
       matrix:
         include:
           # SDK 52 (React Native 0.76) needs Xcode 16: its bundled fmt
-          # library does not compile with Xcode 26's clang.
-          - { sdk: 52, form: array, runner: macos-15, xcode: "Xcode_16" }
+          # library does not compile with Xcode 26's clang. Intel macOS 15:
+          # the arm64 macos-15 pool was never handing out runners on 21-22 Dec
+          # 2026 ("The job was not acquired by Runner of type hosted"), so the
+          # job was cancelled after 15 minutes with no step run.
+          - { sdk: 52, form: array, runner: macos-15-intel, xcode: "Xcode_16" }
           # Intel macOS 26, as in ios.yml.
           - { sdk: 58, form: object, runner: macos-26-intel, xcode: "Xcode_" }
     name: ios (SDK ${{ matrix.sdk }}, ${{ matrix.form }} config)
