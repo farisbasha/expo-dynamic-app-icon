@@ -73,8 +73,8 @@ jobs:
           - { sdk: 56, form: array }
           - { sdk: 57, form: object }
           - { sdk: 58, form: array }
-          # SDK 59 is in beta (npm tag "next"); the template's ~59.0.x
-          # pin picks up each beta, so a breaking beta shows up here.
+          # SDK 59 is a pre-release (npm tag "next"); the template's ~59.0.x
+          # pin picks up each new 59.0 release, so a breaking one shows up here.
           - { sdk: 59, form: object }
     name: android (SDK ${{ matrix.sdk }}, ${{ matrix.form }} config)
     steps:
@@ -132,9 +132,10 @@ jobs:
           # job was cancelled after 15 minutes with no step run.
           - { sdk: 52, form: array, runner: macos-15-intel, xcode: "Xcode_16" }
           # Intel macOS 26, as in ios.yml.
-          - { sdk: 58, form: object, runner: macos-26-intel, xcode: "Xcode_" }
-          # Newest SDK, in beta: built as well as 58 until 59 is stable.
-          - { sdk: 59, form: array, runner: macos-26-intel, xcode: "Xcode_" }
+          # Xcode 26 rows also build a Liquid Glass .icon alternate (glass: 1).
+          - { sdk: 58, form: object, runner: macos-26-intel, xcode: "Xcode_", glass: "1" }
+          # Newest SDK, a pre-release: built as well as 58 until 59 is stable.
+          - { sdk: 59, form: array, runner: macos-26-intel, xcode: "Xcode_", glass: "1" }
     name: ios (SDK ${{ matrix.sdk }}, ${{ matrix.form }} config)
     steps:
       - uses: actions/checkout@v7
@@ -156,7 +157,7 @@ jobs:
           cd "$RUNNER_TEMP/app"
           npm install --no-audit --no-fund
           npm install --no-audit --no-fund "$RUNNER_TEMP/package.tgz"
-          node "$GITHUB_WORKSPACE/scripts/sdk-smoke/setup-app.js" . "${{ matrix.form }}"
+          SMOKE_GLASS="${{ matrix.glass }}" node "$GITHUB_WORKSPACE/scripts/sdk-smoke/setup-app.js" . "${{ matrix.form }}"
       - name: Prebuild iOS
         working-directory: ${{ runner.temp }}/app
         run: npx expo prebuild --platform ios --no-install
@@ -193,3 +194,8 @@ jobs:
           plutil -extract CFBundleIcons.CFBundleAlternateIcons json -o - "$APP/Info.plist" | tee /tmp/alternates.json
           grep -q '"AppIcon-Christmas"' /tmp/alternates.json
           grep -q '"AppIcon-DiwaliNight"' /tmp/alternates.json
+          if [ "${{ matrix.glass }}" = "1" ]; then
+            grep -q '"AppIcon-Glass"' /tmp/alternates.json
+            # actool compiles the .icon into Assets.car; no loose .icon ships.
+            xcrun assetutil --info "$APP/Assets.car" | grep -q '"AppIcon-Glass"' || { echo "AppIcon-Glass is not in Assets.car"; exit 1; }
+          fi

@@ -3,7 +3,9 @@
 // as the second argument ("object", or "array" for the expo-alternate-app-icons
 // form), and an App.tsx that calls every public function so `tsc` checks the
 // types against that SDK's React Native.
-// Usage: node setup-app.js <appDir> <object|array>
+// With SMOKE_GLASS=1 it also adds "Glass", an iOS-only Liquid Glass alternate
+// from the example's Icon Composer .icon folder (needs Xcode 26.4 or newer).
+// Usage: [SMOKE_GLASS=1] node setup-app.js <appDir> <object|array>
 const fs = require("fs");
 const path = require("path");
 
@@ -22,6 +24,13 @@ for (const name of ["christmas", "diwali"]) {
     );
   }
 }
+const glass = process.env.SMOKE_GLASS === "1";
+if (glass) {
+  fs.cpSync(path.join(repo, "example/assets/icons/glass.icon"), path.join(assets, "glass.icon"), {
+    recursive: true,
+  });
+}
+const glassPath = "./assets/alt/glass.icon";
 const ios = (name) => ({
   light: `./assets/alt/${name}-ios-light.png`,
   dark: `./assets/alt/${name}-ios-dark.png`,
@@ -38,11 +47,13 @@ const options =
     ? [
         { name: "christmas", ios: ios("christmas"), android: android("christmas") },
         { name: "diwali-night", ios: ios("diwali"), android: android("diwali") },
+        ...(glass ? [{ name: "glass", ios: glassPath }] : []),
       ]
     : {
         icons: {
           Christmas: { ios: ios("christmas"), android: android("christmas") },
           DiwaliNight: { ios: ios("diwali"), android: android("diwali") },
+          ...(glass ? { Glass: { ios: { icon: glassPath } } } : {}),
         },
       };
 
@@ -99,4 +110,4 @@ export default function App() {
 }
 `,
 );
-console.log(`Smoke app ready (${form} form) in ${app}`);
+console.log(`Smoke app ready (${form} form${glass ? ", with a .icon alternate" : ""}) in ${app}`);
