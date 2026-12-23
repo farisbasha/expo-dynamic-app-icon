@@ -164,18 +164,33 @@ jobs:
       - name: Prebuild iOS
         working-directory: ${{ runner.temp }}/app
         run: npx expo prebuild --platform ios --no-install
+      # New SDK 59 apps use Swift Package Manager for React Native instead of
+      # CocoaPods (prebuild sets it up; "pod install" refuses to run there).
       - name: Pod install
         working-directory: ${{ runner.temp }}/app/ios
-        run: pod install
+        run: |
+          if ls -d *.xcodeproj/.spm-injected.json >/dev/null 2>&1; then
+            echo "Swift Package Manager project: no pod install"
+          else
+            pod install
+          fi
       - name: Build for the simulator
         working-directory: ${{ runner.temp }}/app/ios
         run: |
-          WORKSPACE=$(ls -d *.xcworkspace | head -1)
-          SCHEME="${WORKSPACE%.xcworkspace}"
+          WORKSPACE=$(ls -d *.xcworkspace 2>/dev/null | head -1)
+          if [ -n "$WORKSPACE" ]; then
+            SCHEME="${WORKSPACE%.xcworkspace}"
+            CONTAINER=(-workspace "$WORKSPACE")
+          else
+            PROJECT=$(ls -d *.xcodeproj | head -1)
+            SCHEME="${PROJECT%.xcodeproj}"
+            CONTAINER=(-project "$PROJECT")
+          fi
+          echo "Building ${CONTAINER[*]}, scheme $SCHEME"
           mkdir -p build
           set +e
           xcodebuild build \
-            -workspace "$WORKSPACE" \
+            "${CONTAINER[@]}" \
             -scheme "$SCHEME" \
             -configuration Debug \
             -sdk iphonesimulator \
@@ -197,6 +212,9 @@ jobs:
           plutil -extract CFBundleIcons.CFBundleAlternateIcons json -o - "$APP/Info.plist" | tee /tmp/alternates.json
           grep -q '"AppIcon-Christmas"' /tmp/alternates.json
           grep -q '"AppIcon-DiwaliNight"' /tmp/alternates.json
+          # The native module is compiled into the app (CocoaPods or SwiftPM),
+          # not silently left out by autolinking.
+          grep -rlq ExpoDynamicAppIconModule "$APP" || { echo "ExpoDynamicAppIconModule is not in the app"; exit 1; }
           if [ "${{ matrix.glass }}" = "1" ]; then
             grep -q '"AppIcon-Glass"' /tmp/alternates.json
             # actool compiles the .icon into Assets.car; no loose .icon ships.
