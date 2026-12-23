@@ -180,8 +180,10 @@ jobs:
           WORKSPACE=$(ls -d *.xcworkspace 2>/dev/null | head -1)
           if [ -n "$WORKSPACE" ]; then
             SCHEME="${WORKSPACE%.xcworkspace}"
-            CONTAINER=(-workspace "$WORKSPACE")
+            CONTAINER=(-workspace "$WORKSPACE" -sdk iphonesimulator)
           else
+            # SwiftPM: no -sdk, which would also force the host-side Swift
+            # macro targets (ExpoModulesMacros, swift-syntax) onto iOS.
             PROJECT=$(ls -d *.xcodeproj | head -1)
             SCHEME="${PROJECT%.xcodeproj}"
             CONTAINER=(-project "$PROJECT")
@@ -193,7 +195,6 @@ jobs:
             "${CONTAINER[@]}" \
             -scheme "$SCHEME" \
             -configuration Debug \
-            -sdk iphonesimulator \
             -destination "generic/platform=iOS Simulator" \
             -derivedDataPath build/DerivedData \
             ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES \
