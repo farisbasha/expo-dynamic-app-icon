@@ -73,9 +73,11 @@ jobs:
           - { sdk: 56, form: array }
           - { sdk: 57, form: object }
           - { sdk: 58, form: array }
-          # SDK 59 is a pre-release (npm tag "next"); the template's ~59.0.x
-          # pin picks up each new 59.0 release, so a breaking one shows up here.
-          - { sdk: 59, form: object }
+          # SDK 59 is a pre-release: its template comes from the "next" tag,
+          # since the "sdk-59" tag is still 59.0.0, whose react-native 0.89.0
+          # does not compile with expo-modules-core 59.0.7. Drop "template"
+          # once 59 is stable and "sdk-59" is current.
+          - { sdk: 59, form: object, template: next }
     name: android (SDK ${{ matrix.sdk }}, ${{ matrix.form }} config)
     steps:
       - uses: actions/checkout@v7
@@ -93,11 +95,11 @@ jobs:
           path: ${{ runner.temp }}
       - name: Create the app
         run: |
-          npx --yes create-expo-app@latest "$RUNNER_TEMP/app" --template "blank-typescript@sdk-${{ matrix.sdk }}" --no-install
+          npx --yes create-expo-app@latest "$RUNNER_TEMP/app" --template "blank-typescript@${{ matrix.template || format('sdk-{0}', matrix.sdk) }}" --no-install
           cd "$RUNNER_TEMP/app"
           npm install --no-audit --no-fund
           npm install --no-audit --no-fund "$RUNNER_TEMP/package.tgz"
-          node -e 'const p=require("./package.json");console.log("expo", p.dependencies.expo, "react-native", p.dependencies["react-native"])'
+          node -e 'const p=require("./package.json");console.log("expo", p.dependencies.expo, "react-native", p.dependencies["react-native"]);if(!/^[~^]?${{ matrix.sdk }}\./.test(p.dependencies.expo)){console.error("The template is not SDK ${{ matrix.sdk }}");process.exit(1)}'
           node "$GITHUB_WORKSPACE/scripts/sdk-smoke/setup-app.js" . "${{ matrix.form }}"
       - name: Typecheck
         working-directory: ${{ runner.temp }}/app
@@ -135,7 +137,7 @@ jobs:
           # Xcode 26 rows also build a Liquid Glass .icon alternate (glass: 1).
           - { sdk: 58, form: object, runner: macos-26-intel, xcode: "Xcode_", glass: "1" }
           # Newest SDK, a pre-release: built as well as 58 until 59 is stable.
-          - { sdk: 59, form: array, runner: macos-26-intel, xcode: "Xcode_", glass: "1" }
+          - { sdk: 59, form: array, runner: macos-26-intel, xcode: "Xcode_", glass: "1", template: next }
     name: ios (SDK ${{ matrix.sdk }}, ${{ matrix.form }} config)
     steps:
       - uses: actions/checkout@v7
@@ -153,10 +155,11 @@ jobs:
           path: ${{ runner.temp }}
       - name: Create the app
         run: |
-          npx --yes create-expo-app@latest "$RUNNER_TEMP/app" --template "blank-typescript@sdk-${{ matrix.sdk }}" --no-install
+          npx --yes create-expo-app@latest "$RUNNER_TEMP/app" --template "blank-typescript@${{ matrix.template || format('sdk-{0}', matrix.sdk) }}" --no-install
           cd "$RUNNER_TEMP/app"
           npm install --no-audit --no-fund
           npm install --no-audit --no-fund "$RUNNER_TEMP/package.tgz"
+          node -e 'const p=require("./package.json");console.log("expo", p.dependencies.expo, "react-native", p.dependencies["react-native"]);if(!/^[~^]?${{ matrix.sdk }}\./.test(p.dependencies.expo)){console.error("The template is not SDK ${{ matrix.sdk }}");process.exit(1)}'
           SMOKE_GLASS="${{ matrix.glass }}" node "$GITHUB_WORKSPACE/scripts/sdk-smoke/setup-app.js" . "${{ matrix.form }}"
       - name: Prebuild iOS
         working-directory: ${{ runner.temp }}/app
