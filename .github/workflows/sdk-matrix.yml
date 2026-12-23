@@ -73,6 +73,9 @@ jobs:
           - { sdk: 56, form: array }
           - { sdk: 57, form: object }
           - { sdk: 58, form: array }
+          # SDK 59 is in beta (npm tag "next"); the template's ~59.0.x
+          # pin picks up each beta, so a breaking beta shows up here.
+          - { sdk: 59, form: object }
     name: android (SDK ${{ matrix.sdk }}, ${{ matrix.form }} config)
     steps:
       - uses: actions/checkout@v7
@@ -130,6 +133,8 @@ jobs:
           - { sdk: 52, form: array, runner: macos-15-intel, xcode: "Xcode_16" }
           # Intel macOS 26, as in ios.yml.
           - { sdk: 58, form: object, runner: macos-26-intel, xcode: "Xcode_" }
+          # Newest SDK, in beta: built as well as 58 until 59 is stable.
+          - { sdk: 59, form: array, runner: macos-26-intel, xcode: "Xcode_" }
     name: ios (SDK ${{ matrix.sdk }}, ${{ matrix.form }} config)
     steps:
       - uses: actions/checkout@v7

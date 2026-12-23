@@ -7,13 +7,13 @@
 
 <p align="center"><strong>Let users pick your app's icon at runtime. One config plugin, iOS and Android.</strong></p>
 
-<p align="center">Change your Expo app's icon at runtime on iOS and Android: iOS 26 Liquid Glass, dark and tinted icons, Android adaptive and themed icons. Expo SDK 52 to 58, in a development build (not Expo Go). Drop-in compatible with <code>expo-alternate-app-icons</code>.</p>
+<p align="center">Change your Expo app's icon at runtime on iOS and Android: iOS 26 Liquid Glass, dark and tinted icons, Android adaptive and themed icons. Expo SDK 52 to 59, in a development build (not Expo Go). Drop-in compatible with <code>expo-alternate-app-icons</code>.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@howincodes/expo-dynamic-app-icon"><img alt="npm" src="https://img.shields.io/npm/v/@howincodes/expo-dynamic-app-icon?color=9A5700"></a>
   <a href="https://www.npmjs.com/package/@howincodes/expo-dynamic-app-icon"><img alt="npm downloads per week" src="https://img.shields.io/npm/dw/@howincodes/expo-dynamic-app-icon?color=9A5700"></a>
   <a href="https://github.com/farisbasha/expo-dynamic-app-icon/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/farisbasha/expo-dynamic-app-icon/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/farisbasha/expo-dynamic-app-icon/actions/workflows/sdk-matrix.yml"><img alt="Expo SDK 52 to 58, tested in CI" src="https://img.shields.io/badge/Expo%20SDK-52%E2%80%9358%20tested-141B2D?logo=expo"></a>
+  <a href="https://github.com/farisbasha/expo-dynamic-app-icon/actions/workflows/sdk-matrix.yml"><img alt="Expo SDK 52 to 59, tested in CI" src="https://img.shields.io/badge/Expo%20SDK-52%E2%80%9359%20tested-141B2D?logo=expo"></a>
   <a href="#platform-behaviour"><img alt="platforms: iOS, Android, web" src="https://img.shields.io/badge/platforms-iOS%20%7C%20Android%20%7C%20web-141B2D"></a>
   <a href="#api"><img alt="TypeScript types included" src="https://img.shields.io/badge/types-included-141B2D?logo=typescript"></a>
   <a href="./LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-141B2D"></a>
@@ -25,7 +25,7 @@ Alternate app icons need native setup on both platforms: asset catalogs and buil
 
 - **Drop-in for `expo-alternate-app-icons`.** The same function names (`setAlternateAppIcon`, `getAppIconName`, `resetAppIcon`, `supportsAlternateIcons`) and the same plugin config array. Switching is a change of package name, and users keep the icon they picked: CI installs an update over an app built with `expo-alternate-app-icons` 8.0.0 on an Android emulator and checks it. See [migrating](#migrating-from-expo-alternate-app-icons).
 - **Takes `@mozzius/expo-dynamic-app-icon` config as it is** (an object of icons, `prerendered` is ignored), with the same alias names. See [migrating](#migrating-from-mozziusexpo-dynamic-app-icon).
-- **Tested on every Expo SDK from 52 to 58.** CI builds a fresh app from the official template for each SDK on Android, and for the oldest and newest on the iOS simulator, on every change and weekly ([table](#expo-sdk-support)).
+- **Tested on every Expo SDK from 52 to 59.** CI builds a fresh app from the official template for each SDK on Android, and for the oldest and the two newest (58, and 59 in beta) on the iOS simulator, on every change and weekly ([table](#expo-sdk-support)).
 - **Android timing you choose.** `apply: "now"` switches at once; the default waits until the user leaves the app, so launchers that close the task or move the icon never do it in front of the user; `"nextLaunch"` waits for the next cold start. A queued change survives the process being killed.
 - **Safe Android updates.** `MainActivity` is never disabled, so deep links and notification taps keep working. A launcher state left by older versions (a disabled `MainActivity`, two launcher entries) is repaired after the update installs, without the user opening the app, or at the first launch if that comes first.
 - **Images handled for you.** Any square-ish PNG is resized to 1024×1024, and transparent iOS icons are flattened onto white (iOS app icons must be opaque). `npx expo-dynamic-app-icon generate` makes every variant from one picture.
@@ -141,6 +141,7 @@ The package contains native code. In Expo Go every call is a no-op (with one war
 <!-- sdk-table:start: keep in sync with .github/workflows/sdk-matrix.yml (plugin/src/__tests__/sdk-table-test.ts checks it) -->
 | Expo SDK | React Native | Android build in CI | iOS simulator build in CI |
 | --- | --- | --- | --- |
+| 59 | 0.89 | Yes | Yes (Xcode 26) |
 | 58 | 0.88 | Yes | Yes (Xcode 26) |
 | 57 | 0.86 | Yes | – |
 | 56 | 0.85 | Yes | – |
@@ -149,6 +150,8 @@ The package contains native code. In Expo Go every call is a no-op (with one war
 | 53 | 0.79 | Yes | – |
 | 52 | 0.76 | Yes | Yes (Xcode 16) |
 <!-- sdk-table:end -->
+
+SDK 59 is in beta (`expo@next`); CI builds its latest beta.
 
 For every row, the [Expo SDKs workflow](./.github/workflows/sdk-matrix.yml) creates a fresh app from the official `blank-typescript` template, installs the packed package, adds alternate icons, type-checks a screen that calls every function, runs prebuild, checks the generated launcher entries and compiles a debug build. It runs on every change to the native code, plugin or `package.json`, on every push to `main`, and weekly, so a patch release of a listed SDK that breaks the package shows up within a week. A new SDK gets a row (and a CI job) when it is released. The iOS rows also check the alternate icons in the built app's `Info.plist`. The [Android update test](./.github/workflows/migration.yml) runs on an emulator.
 
@@ -499,7 +502,7 @@ Android keeps the enabled state of each alias by name. If you remove or rename a
 
 | | This package (4.1) | expo-alternate-app-icons 11.0.0 |
 | --- | --- | --- |
-| Expo SDK | 52 and newer; CI builds every SDK from 52 to 58 | 53 and newer (`peerDependencies`; the README still says 51+) |
+| Expo SDK | 52 and newer; CI builds every SDK from 52 to 59 (59 in beta) | 53 and newer (`peerDependencies`; the README still says 51+) |
 | Its config and function names | Yes (drop-in) | Yes |
 | iOS 18 dark and tinted variants | Yes | Yes (all three images required) |
 | iOS 26 Liquid Glass (`.icon`) alternates | Yes | No ([#187](https://github.com/pchalupa/expo-alternate-app-icons/issues/187), [#277](https://github.com/pchalupa/expo-alternate-app-icons/issues/277)) |
@@ -552,7 +555,7 @@ Something not working? [Troubleshooting](./docs/troubleshooting.md) answers the 
 
 **Can I add icons with an over-the-air update?** No. OTA updates only change JavaScript and assets, not native resources.
 
-**Which Expo versions are supported?** Expo SDK 52 or newer. CI builds a fresh app on every SDK from 52 to 58 for Android and on 52 and 58 for the iOS simulator, on every change and weekly to catch patch releases that break it ([table](#expo-sdk-support)). The example app in this repository uses SDK 55. `.icon` alternates need Xcode 26.4 or newer.
+**Which Expo versions are supported?** Expo SDK 52 or newer. CI builds a fresh app on every SDK from 52 to 59 (59 is in beta) for Android and on 52, 58 and 59 for the iOS simulator, on every change and weekly to catch patch releases that break it ([table](#expo-sdk-support)). The example app in this repository uses SDK 55. `.icon` alternates need Xcode 26.4 or newer.
 
 **Why does prebuild stop with an icon name error?** Icon names become part of Android component and resource names and iOS asset names. Rename the icon to letters, digits and underscores, starting with a letter.
 

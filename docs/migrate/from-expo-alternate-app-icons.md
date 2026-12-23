@@ -56,7 +56,7 @@ Check the setup with `npx expo-dynamic-app-icon doctor`.
 - **Per-icon Android launcher label** (`label`), asked for in [#192](https://github.com/pchalupa/expo-alternate-app-icons/issues/192).
 - **Transparent iOS icons are flattened onto white** at prebuild instead of being shipped as they are.
 - **State and events** (`getIconState()`, `addIconChangeListener()`), typed errors (`IconError` with a `code`), `getAvailableIcons()`, a `useAppIcon()` hook, a headless `useAppIconPicker()`, a ready-made `<AppIconPicker />`, icon schedules, web favicon switching, a Jest mock and the `doctor` / `generate` CLI.
-- **Expo SDK 52 to 58**, tested in CI.
+- **Expo SDK 52 to 59**, tested in CI (59 is in beta).
 
 ## Differences to know about
 
