@@ -448,6 +448,7 @@ Apps that need an alert-free change can set `ios.allowSilent: true`. That compil
 - Users report the alert still appears on iOS 26.1 and later.
 - It is private API. App Review guideline 2.5.1 allows public APIs only, so the app can be rejected.
 - If UIKit does not provide the method, the public API is used.
+- It needs CocoaPods. With Swift Package Manager (`ios.useCocoaPods: false`, the default of new Expo SDK 59 apps) the option has no effect and prebuild warns about it.
 
 Without the option, the private method is not in your binary at all.
 

@@ -110,7 +110,9 @@ iOS shows that alert for every app that changes its icon through the public API,
 `setAppIcon` settles after the user dismisses it. There is no public way to hide it.
 `ios.allowSilent: true` compiles in a private UIKit method that skipped the alert on some iOS
 versions; users report the alert still appears on iOS 26.1 and later, and private API can lead to
-App Review rejection. Details: [iOS: the system alert](../README.md#ios-the-system-alert).
+App Review rejection. The option needs CocoaPods: with Swift Package Manager (`ios.useCocoaPods:
+false`, the default of new Expo SDK 59 apps) it has no effect, and prebuild prints a warning.
+Details: [iOS: the system alert](../README.md#ios-the-system-alert).
 
 ## iOS: the icon has a white background
 

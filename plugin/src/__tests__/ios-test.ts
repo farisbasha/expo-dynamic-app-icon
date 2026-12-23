@@ -3,12 +3,16 @@ import * as os from "os";
 import * as path from "path";
 import xcode from "xcode";
 
+import { IOSConfig } from "../configPlugins";
 import { IconSet } from "../icons";
 import {
+  ALLOW_SILENT_SWIFTPM_WARNING,
   INFO_PLIST_ICON_NAMES_KEY,
   PODFILE_ALLOW_SILENT_KEY,
   getMainApplicationTarget,
+  getAllowSilentWarning,
   setAllowSilentProperty,
+  usesSwiftPackageManager,
   setGlassIconFiles,
   setIconBuildSettings,
   writeGlassIconsAsync,
@@ -230,6 +234,47 @@ describe(setAllowSilentProperty, () => {
         false,
       ),
     ).toEqual({ "expo.jsEngine": "hermes" });
+  });
+});
+
+describe(usesSwiftPackageManager, () => {
+  it("is true only for ios.useCocoaPods: false", () => {
+    expect(usesSwiftPackageManager({ ios: { useCocoaPods: false } })).toBe(
+      true,
+    );
+    expect(usesSwiftPackageManager({ ios: { useCocoaPods: true } })).toBe(
+      false,
+    );
+    expect(usesSwiftPackageManager({ ios: {} })).toBe(false);
+    expect(usesSwiftPackageManager({})).toBe(false);
+  });
+
+  it("uses Expo's own check when the config plugins have it", () => {
+    const ios = IOSConfig as { SwiftPackageManager?: unknown };
+    const original = ios.SwiftPackageManager;
+    const isSwiftPMEnabled = jest.fn(() => true);
+    ios.SwiftPackageManager = { isSwiftPMEnabled };
+    try {
+      const config = { ios: {} };
+      expect(usesSwiftPackageManager(config)).toBe(true);
+      expect(isSwiftPMEnabled).toHaveBeenCalledWith(config);
+    } finally {
+      ios.SwiftPackageManager = original;
+    }
+  });
+});
+
+describe(getAllowSilentWarning, () => {
+  const swiftPM = { ios: { useCocoaPods: false } };
+  it("warns when allowSilent is set in a Swift Package Manager app", () => {
+    expect(getAllowSilentWarning(swiftPM, true)).toBe(
+      ALLOW_SILENT_SWIFTPM_WARNING,
+    );
+    expect(ALLOW_SILENT_SWIFTPM_WARNING).toContain('"useCocoaPods": true');
+  });
+  it("stays quiet with CocoaPods or without the option", () => {
+    expect(getAllowSilentWarning(swiftPM, false)).toBeNull();
+    expect(getAllowSilentWarning({ ios: {} }, true)).toBeNull();
   });
 });
 
