@@ -5,7 +5,7 @@
 // types against that SDK's React Native.
 // With SMOKE_GLASS=1 it also adds "Glass", an iOS-only Liquid Glass alternate
 // from the example's Icon Composer .icon folder (needs Xcode 26.4 or newer).
-// Usage: [SMOKE_GLASS=1] node setup-app.js <appDir> <object|array>
+// Usage: [SMOKE_GLASS=1] [SMOKE_COCOAPODS=1] node setup-app.js <appDir> <object|array>
 const fs = require("fs");
 const path = require("path");
 
@@ -60,6 +60,9 @@ const options =
 const appJsonPath = path.join(app, "app.json");
 const appJson = JSON.parse(fs.readFileSync(appJsonPath, "utf8"));
 appJson.expo.ios = { ...appJson.expo.ios, bundleIdentifier: "dev.example.iconsmoke" };
+// SMOKE_COCOAPODS=1: build iOS with CocoaPods even where the template picks
+// Swift Package Manager (SDK 59), as an app upgraded from an older SDK does.
+if (process.env.SMOKE_COCOAPODS === "1") appJson.expo.ios.useCocoaPods = true;
 appJson.expo.android = { ...appJson.expo.android, package: "dev.example.iconsmoke" };
 appJson.expo.scheme = "iconsmoke";
 appJson.expo.plugins = [...(appJson.expo.plugins || []), ["@howincodes/expo-dynamic-app-icon", options]];

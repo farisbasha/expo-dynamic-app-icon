@@ -14,9 +14,12 @@ function matrixSdks(workflow: string, job: "android" | "ios"): number[] {
   const rest = workflow.slice(start + 1);
   const next = rest.search(/^ {2}[a-z][\w-]*:\s*$/m);
   const block = next === -1 ? rest : rest.slice(0, next);
-  return [...block.matchAll(/^\s*- \{ sdk: (\d+),/gm)]
-    .map((m) => Number(m[1]))
-    .sort((a, b) => a - b);
+  // An SDK can have more than one job (for example CocoaPods and SwiftPM).
+  return [
+    ...new Set(
+      [...block.matchAll(/^\s*- \{ sdk: (\d+),/gm)].map((m) => Number(m[1])),
+    ),
+  ].sort((a, b) => a - b);
 }
 
 function tableRows(readme: string) {

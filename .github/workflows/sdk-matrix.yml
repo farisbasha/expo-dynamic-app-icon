@@ -138,7 +138,10 @@ jobs:
           - { sdk: 58, form: object, runner: macos-26-intel, xcode: "Xcode_", glass: "1" }
           # Newest SDK, a pre-release: built as well as 58 until 59 is stable.
           - { sdk: 59, form: array, runner: macos-26-intel, xcode: "Xcode_", glass: "1", template: next }
-    name: ios (SDK ${{ matrix.sdk }}, ${{ matrix.form }} config)
+          # The SDK 59 template builds iOS with Swift Package Manager; apps
+          # upgraded to 59 keep CocoaPods (ios.useCocoaPods: true). Build both.
+          - { sdk: 59, form: object, runner: macos-26-intel, xcode: "Xcode_", template: next, cocoapods: "1" }
+    name: ios (SDK ${{ matrix.sdk }}, ${{ matrix.form }} config${{ matrix.cocoapods == '1' && ', CocoaPods' || '' }})
     steps:
       - uses: actions/checkout@v7
       - name: Select Xcode
@@ -160,7 +163,7 @@ jobs:
           npm install --no-audit --no-fund
           npm install --no-audit --no-fund "$RUNNER_TEMP/package.tgz"
           node -e 'const p=require("./package.json");console.log("expo", p.dependencies.expo, "react-native", p.dependencies["react-native"]);if(!/^[~^]?${{ matrix.sdk }}\./.test(p.dependencies.expo)){console.error("The template is not SDK ${{ matrix.sdk }}");process.exit(1)}'
-          SMOKE_GLASS="${{ matrix.glass }}" node "$GITHUB_WORKSPACE/scripts/sdk-smoke/setup-app.js" . "${{ matrix.form }}"
+          SMOKE_GLASS="${{ matrix.glass }}" SMOKE_COCOAPODS="${{ matrix.cocoapods }}" node "$GITHUB_WORKSPACE/scripts/sdk-smoke/setup-app.js" . "${{ matrix.form }}"
       - name: Prebuild iOS
         working-directory: ${{ runner.temp }}/app
         run: npx expo prebuild --platform ios --no-install
