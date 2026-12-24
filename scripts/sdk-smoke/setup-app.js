@@ -3,7 +3,9 @@
 // as the second argument ("object", or "array" for the expo-alternate-app-icons
 // form), and an App.tsx that calls every public function so `tsc` checks the
 // types against that SDK's React Native.
-// Usage: node setup-app.js <appDir> <object|array>
+// With SMOKE_GLASS=1 it also adds "Glass", an iOS-only Liquid Glass alternate
+// from the example's Icon Composer .icon folder (needs Xcode 26.4 or newer).
+// Usage: [SMOKE_GLASS=1] [SMOKE_COCOAPODS=1] node setup-app.js <appDir> <object|array>
 const fs = require("fs");
 const path = require("path");
 
@@ -22,6 +24,13 @@ for (const name of ["christmas", "diwali"]) {
     );
   }
 }
+const glass = process.env.SMOKE_GLASS === "1";
+if (glass) {
+  fs.cpSync(path.join(repo, "example/assets/icons/glass.icon"), path.join(assets, "glass.icon"), {
+    recursive: true,
+  });
+}
+const glassPath = "./assets/alt/glass.icon";
 const ios = (name) => ({
   light: `./assets/alt/${name}-ios-light.png`,
   dark: `./assets/alt/${name}-ios-dark.png`,
@@ -38,17 +47,22 @@ const options =
     ? [
         { name: "christmas", ios: ios("christmas"), android: android("christmas") },
         { name: "diwali-night", ios: ios("diwali"), android: android("diwali") },
+        ...(glass ? [{ name: "glass", ios: glassPath }] : []),
       ]
     : {
         icons: {
           Christmas: { ios: ios("christmas"), android: android("christmas") },
           DiwaliNight: { ios: ios("diwali"), android: android("diwali") },
+          ...(glass ? { Glass: { ios: { icon: glassPath } } } : {}),
         },
       };
 
 const appJsonPath = path.join(app, "app.json");
 const appJson = JSON.parse(fs.readFileSync(appJsonPath, "utf8"));
 appJson.expo.ios = { ...appJson.expo.ios, bundleIdentifier: "dev.example.iconsmoke" };
+// SMOKE_COCOAPODS=1: build iOS with CocoaPods even where the template picks
+// Swift Package Manager (SDK 59), as an app upgraded from an older SDK does.
+if (process.env.SMOKE_COCOAPODS === "1") appJson.expo.ios.useCocoaPods = true;
 appJson.expo.android = { ...appJson.expo.android, package: "dev.example.iconsmoke" };
 appJson.expo.scheme = "iconsmoke";
 appJson.expo.plugins = [...(appJson.expo.plugins || []), ["@howincodes/expo-dynamic-app-icon", options]];
@@ -99,4 +113,4 @@ export default function App() {
 }
 `,
 );
-console.log(`Smoke app ready (${form} form) in ${app}`);
+console.log(`Smoke app ready (${form} form${glass ? ", with a .icon alternate" : ""}) in ${app}`);

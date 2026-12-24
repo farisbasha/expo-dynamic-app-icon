@@ -4,7 +4,7 @@ This guide is for apps that use [`@mozzius/expo-dynamic-app-icon`](https://githu
 
 ## Why switch
 
-- The package has had no release since January 2026 (1.8.1) and supports Expo SDK 52 to 54. This one is maintained and CI builds it on every SDK from 52 to 58.
+- The package has had no release since January 2026 (1.8.1) and supports Expo SDK 52 to 54. This one is maintained and CI builds it on every SDK from 52 to 59 (59 is a pre-release).
 - iOS 18 dark and tinted variants, Android adaptive icons and an Android monochrome (themed) layer.
 - On Android, `MainActivity` is never disabled, so deep links, notification taps and `expo run:android` keep working while an alternate icon is active.
 - Android changes are applied when the user leaves the app and are saved to disk. The app is not moved to the back or killed.
