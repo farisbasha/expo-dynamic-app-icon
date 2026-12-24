@@ -9,6 +9,8 @@ npx expo-dynamic-app-icon doctor
 ```
 
 - [Nothing happens, or `isSupported()` is `false`](#nothing-happens-or-issupported-is-false)
+- [`Cannot find native module 'ExpoDynamicAppIcon'`](#cannot-find-native-module-expodynamicappicon)
+- [`expo-doctor` asks for `expo-modules-core`](#expo-doctor-asks-for-expo-modules-core)
 - [I changed the icons in app.json, but the app still has the old ones](#i-changed-the-icons-in-appjson-but-the-app-still-has-the-old-ones)
 - [Android: the icon does not change](#android-the-icon-does-not-change)
 - [Android: the app closes, or the home-screen icon moves, when the icon changes](#android-the-app-closes-or-the-home-screen-icon-moves-when-the-icon-changes)
@@ -17,6 +19,7 @@ npx expo-dynamic-app-icon doctor
 - [Android: the icon is cut off, too small, or has a white square](#android-the-icon-is-cut-off-too-small-or-has-a-white-square)
 - [iOS: an alert appears every time the icon changes](#ios-an-alert-appears-every-time-the-icon-changes)
 - [iOS: the icon has a white background](#ios-the-icon-has-a-white-background)
+- [iOS: a Liquid Glass (`.icon`) alternate does not build or has no preview](#ios-a-liquid-glass-icon-alternate-does-not-build-or-has-no-preview)
 - [iOS: `setAppIcon` rejects with `APP_NOT_ACTIVE` or `ICON_CHANGE_IN_PROGRESS`](#ios-setappicon-rejects-with-app_not_active-or-icon_change_in_progress)
 - [`UNKNOWN_ICON` for an icon that is in my config](#unknown_icon-for-an-icon-that-is-in-my-config)
 - [Prebuild stops with an icon name error](#prebuild-stops-with-an-icon-name-error)
@@ -33,6 +36,22 @@ npx expo-dynamic-app-icon doctor
   then.
 - Check what the build contains: `getAvailableIcons()` lists the icons built into this app for
   this platform.
+
+## `Cannot find native module 'ExpoDynamicAppIcon'`
+
+This error comes from 3.x and older, which required the native module. 4.x loads it as optional:
+in Expo Go, or in a development build made before you installed the package, calls are no-ops
+with one warning and `isSupported()` is `false` instead of a crash
+([#3](https://github.com/farisbasha/expo-dynamic-app-icon/issues/3)). Update to 4.x
+([upgrade guide](./migrate/from-3x.md)), then rebuild the app: `npx expo prebuild --clean` and
+`npx expo run:ios` / `npx expo run:android`, or a new EAS development build.
+
+## `expo-doctor` asks for `expo-modules-core`
+
+Fixed in 4.0.0: `expo-modules-core` is an optional peer dependency, because Expo installs it for
+you. On 3.x, `expo-doctor` asked you to install it and then flagged it once you had. Update to 4.x
+and remove `expo-modules-core` from your `package.json` if you only added it for this package
+([#13](https://github.com/farisbasha/expo-dynamic-app-icon/issues/13)).
 
 ## I changed the icons in app.json, but the app still has the old ones
 
@@ -110,7 +129,9 @@ iOS shows that alert for every app that changes its icon through the public API,
 `setAppIcon` settles after the user dismisses it. There is no public way to hide it.
 `ios.allowSilent: true` compiles in a private UIKit method that skipped the alert on some iOS
 versions; users report the alert still appears on iOS 26.1 and later, and private API can lead to
-App Review rejection. Details: [iOS: the system alert](../README.md#ios-the-system-alert).
+App Review rejection. The option needs CocoaPods: with Swift Package Manager (`ios.useCocoaPods:
+false`, which the Expo SDK 59 pre-release template sets for new apps) it has no effect, and prebuild prints a warning.
+Details: [iOS: the system alert](../README.md#ios-the-system-alert).
 
 ## iOS: the icon has a white background
 
@@ -118,6 +139,20 @@ iOS app icons must be opaque, so the plugin flattens transparent pixels of the l
 white. Give the icon a background of your own in the image, or add iOS 18 `dark` and `tinted`
 variants (`{ light, dark, tinted }`), which keep their transparency. `doctor` reports
 `ios-transparency`.
+
+## iOS: a Liquid Glass (`.icon`) alternate does not build or has no preview
+
+- **Xcode 26.4 or newer** compiles Icon Composer `.icon` folders. Check with `xcodebuild -version`
+  locally; on EAS Build, use a build image with Xcode 26.4 or newer (`ios.image` in `eas.json`).
+  Xcode makes the flat fallbacks for iOS 18 and older itself, so each `.icon` adds about 1–3 MB.
+- **One kind per icon:** an icon is either a `.icon` folder (`{ icon: "./glass.icon" }`) or PNG
+  variants (`{ light, dark, tinted }`), not both. A PNG set with the same name next to a `.icon` is
+  ignored by Xcode.
+- **The folder must be what Icon Composer saved:** an `icon.json` and every image it names under
+  `Assets/`. `doctor` reports `ios-icon-composer-invalid` and `ios-icon-composer-asset-missing`.
+- **No picker preview** when prebuild ran without Xcode 26 (for example on Linux or Windows): give
+  the icon a `preview` image (`preview-missing`). More in
+  [icon-assets.md](./icon-assets.md#ios).
 
 ## iOS: `setAppIcon` rejects with `APP_NOT_ACTIVE` or `ICON_CHANGE_IN_PROGRESS`
 

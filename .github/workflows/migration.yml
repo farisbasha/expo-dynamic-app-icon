@@ -5,6 +5,7 @@ name: Migration from expo-alternate-app-icons
 # install an update of the same app built with this package, changing only
 # the package name in app.json and the import. Checks that the user keeps
 # their icon, has exactly one launcher entry, and that deep links open the app.
+# Runs on Android 14 (API 34), 15 (API 35) and 16 (API 36).
 on:
   push:
     branches: [main]
@@ -34,6 +35,13 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        # Android 14, 15 and 16: package-manager and launcher behaviour for
+        # activity aliases and MY_PACKAGE_REPLACED is checked on each.
+        api: [34, 35, 36]
+    name: android (API ${{ matrix.api }})
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -88,7 +96,7 @@ jobs:
       - name: Update on the emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           disable-animations: true
@@ -98,6 +106,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: migration-device-dumps
+          name: migration-device-dumps-api${{ matrix.api }}
           path: ${{ runner.temp }}/dumps
           if-no-files-found: ignore

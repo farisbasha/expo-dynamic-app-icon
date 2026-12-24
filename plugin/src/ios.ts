@@ -5,6 +5,7 @@ import * as path from "path";
 import {
   ConfigPlugin,
   IOSConfig,
+  WarningAggregator,
   withDangerousMod,
   withInfoPlist,
   withPodfileProperties,
@@ -31,7 +32,9 @@ export function getIosIconName(name: string) {
 }
 
 function getIconAssetFileName(name: string, variant: IconVariant) {
-  return `${getIosIconName(name)}-${variant}-${IOS_ICON_SIZE}x${IOS_ICON_SIZE}@1x.png`;
+  return `${getIosIconName(
+    name,
+  )}-${variant}-${IOS_ICON_SIZE}x${IOS_ICON_SIZE}@1x.png`;
 }
 
 function trimQuotes(value: unknown): string {
@@ -462,14 +465,53 @@ export function setAllowSilentProperty(
 }
 
 /**
+ * `true` when prebuild sets the iOS project up with Swift Package Manager
+ * instead of CocoaPods (Expo SDK 59+: `ios.useCocoaPods: false`, the default
+ * of new SDK 59 apps). Uses Expo's own check when the installed config plugins
+ * have it.
+ */
+export function usesSwiftPackageManager(config: { ios?: object }): boolean {
+  const swiftPM = (
+    IOSConfig as {
+      SwiftPackageManager?: { isSwiftPMEnabled?: (config: object) => boolean };
+    }
+  ).SwiftPackageManager;
+  if (typeof swiftPM?.isSwiftPMEnabled === "function") {
+    return swiftPM.isSwiftPMEnabled(config) === true;
+  }
+  return (config.ios as { useCocoaPods?: unknown })?.useCocoaPods === false;
+}
+
+export const ALLOW_SILENT_SWIFTPM_WARNING =
+  '"ios.allowSilent" has no effect in this build: the app uses Swift Package Manager for iOS ("ios.useCocoaPods": false), and Expo builds the package without the Swift compilation condition that compiles in the alert-free API, which only the CocoaPods podspec sets, so iOS shows the system alert as without the option. To use it, set "ios": { "useCocoaPods": true } and run "npx expo prebuild --clean".';
+
+/** The prebuild warning for `ios.allowSilent`, or `null` when it works. */
+export function getAllowSilentWarning(
+  config: { ios?: object },
+  allowSilent: boolean,
+): string | null {
+  return allowSilent && usesSwiftPackageManager(config)
+    ? ALLOW_SILENT_SWIFTPM_WARNING
+    : null;
+}
+
+/**
  * The private alert-free API is compiled in only when `ios.allowSilent` is
  * true: the podspec reads this property and sets a Swift compilation condition.
+ * With Swift Package Manager there is no podspec step, so warn instead.
  */
 export const withAllowSilent: ConfigPlugin<{ allowSilent: boolean }> = (
   config,
   { allowSilent },
 ) =>
   withPodfileProperties(config, (config) => {
+    const warning = getAllowSilentWarning(config, allowSilent);
+    if (warning) {
+      WarningAggregator.addWarningIOS(
+        "@howincodes/expo-dynamic-app-icon",
+        warning,
+      );
+    }
     config.modResults = setAllowSilentProperty(
       config.modResults as Record<string, string>,
       allowSilent,

@@ -2,6 +2,16 @@
 
 All notable changes to `@howincodes/expo-dynamic-app-icon` are listed here.
 
+## 4.1.2 (2026-12-24)
+
+### Fixed
+
+- iOS, Swift Package Manager: prebuild now warns when `ios.allowSilent` is set in an app that builds iOS with Swift Package Manager (`ios.useCocoaPods: false`, which the Expo SDK 59 pre-release template sets for new apps). Expo generates this package's Swift package from the podspec without the Swift compilation condition that compiles in the alert-free API, so the option has no effect there and iOS shows the system alert. CocoaPods builds are unchanged. The warning says how to get the option back (`ios.useCocoaPods: true`).
+
+### Docs
+
+- [Troubleshooting](./docs/troubleshooting.md): `Cannot find native module 'ExpoDynamicAppIcon'` (a 3.x error), `expo-doctor` asking for `expo-modules-core`, Liquid Glass `.icon` alternates that do not build or have no preview, and `ios.allowSilent` with Swift Package Manager.
+
 ## 4.1.1 (2026-12-21)
 
 Docs and CI only: no code changes.
