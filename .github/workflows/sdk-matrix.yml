@@ -128,11 +128,12 @@ jobs:
       matrix:
         include:
           # SDK 52 (React Native 0.76) needs Xcode 16: its bundled fmt
-          # library does not compile with Xcode 26's clang. Intel macOS 15:
-          # the arm64 macos-15 pool was never handing out runners on 21-22 Dec
-          # 2026 ("The job was not acquired by Runner of type hosted"), so the
-          # job was cancelled after 15 minutes with no step run.
-          - { sdk: 52, form: array, runner: macos-15-intel, xcode: "Xcode_16" }
+          # library does not compile with Xcode 26's clang, so it needs a
+          # macOS 15 image. Both macOS 15 pools have had days without runners
+          # ("The job was not acquired by Runner of type hosted"): arm64 on
+          # 21-22 Dec 2026, Intel on 28-29 Dec. If this job is cancelled after
+          # 15 minutes with no step run, switch to the other pool.
+          - { sdk: 52, form: array, runner: macos-15, xcode: "Xcode_16" }
           # Intel macOS 26, as in ios.yml.
           # Xcode 26 rows also build a Liquid Glass .icon alternate (glass: 1).
           - { sdk: 58, form: object, runner: macos-26-intel, xcode: "Xcode_", glass: "1" }
