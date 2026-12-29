@@ -1,0 +1,60 @@
+{
+  "$schema": "https://fundingjson.org/schema/v1.1.0.json",
+  "version": "v1.1.0",
+  "entity": {
+    "type": "individual",
+    "role": "maintainer",
+    "name": "Faris Basha T M",
+    "email": "bashahowin@gmail.com",
+    "description": "Open source developer maintaining libraries for React Native and Expo, including @howincodes/expo-dynamic-app-icon.",
+    "webpageUrl": {
+      "url": "https://github.com/farisbasha"
+    }
+  },
+  "projects": [
+    {
+      "guid": "expo-dynamic-app-icon",
+      "name": "expo-dynamic-app-icon",
+      "description": "Lets Expo and React Native apps change their icon at runtime on iOS and Android, including iOS 26 Liquid Glass, dark and tinted icons, and Android adaptive and themed icons. It builds on earlier MIT-licensed work by Junseo Oh (outsung) and Samuel Newman (mozzius). The npm package @howincodes/expo-dynamic-app-icon had about 200,000 downloads in the month to 27 December 2026.",
+      "webpageUrl": {
+        "url": "https://github.com/farisbasha/expo-dynamic-app-icon"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/farisbasha/expo-dynamic-app-icon"
+      },
+      "licenses": [
+        "spdx:MIT"
+      ],
+      "tags": [
+        "react-native",
+        "expo",
+        "ios",
+        "android",
+        "mobile"
+      ]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "bank",
+        "type": "bank",
+        "description": "Bank transfer. Details shared privately on approval."
+      }
+    ],
+    "plans": [
+      {
+        "guid": "maintenance-2027",
+        "status": "active",
+        "name": "One year of maintenance",
+        "description": "Support for new Expo SDK, iOS and Android releases, testing on devices, bug fixes, issue triage and documentation.",
+        "amount": 10000,
+        "currency": "USD",
+        "frequency": "yearly",
+        "channels": [
+          "bank"
+        ]
+      }
+    ]
+  }
+}
